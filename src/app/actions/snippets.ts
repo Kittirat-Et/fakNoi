@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "../../lib/supabase/server";
 import { createSnippetSchema, createVersionSchema } from "../../lib/validation/snippet";
 import { detectLanguage } from "../../lib/snippets/language";
+import { hashPassword } from "../../lib/share/password";
 import type { Snippet, SnippetVersion } from "../../types/database";
 
 export type ActionResult<T> =
@@ -22,12 +23,16 @@ export async function createSnippet(input: unknown): Promise<ActionResult<Snippe
     return { ok: false, error: { code: "UNAUTHENTICATED", message: "Sign in required" } };
   }
 
+  const passwordHash = parsed.data.password
+    ? await hashPassword(parsed.data.password)
+    : null;
+
   const { data, error } = await supabase.rpc("create_snippet", {
     p_title: parsed.data.title,
     p_description: parsed.data.description ?? null,
     p_team_id: parsed.data.teamId,
     p_visibility: parsed.data.visibility,
-    p_password_hash: null,
+    p_password_hash: passwordHash,
     p_expires_at: parsed.data.expiresAt ?? null,
     p_commit_message: parsed.data.commitMessage ?? null,
     p_files: parsed.data.files.map((file) => ({

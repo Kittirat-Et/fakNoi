@@ -20,5 +20,8 @@ export async function updateSession(request: NextRequest) {
   );
 
   await supabase.auth.getUser();
+  if (request.nextUrl.pathname.startsWith("/s/")) {
+    response.headers.set("Cache-Control", "private, no-store");
+  }
   return response;
 }

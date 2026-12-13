@@ -209,6 +209,8 @@ begin
     raise exception 'UNAUTHENTICATED';
   end if;
 
+  perform pg_advisory_xact_lock(hashtextextended(p_snippet_id::text, 0));
+
   select team_id, owner_id, visibility
     into v_team_id, v_snippet_owner, v_visibility
   from public.snippets
@@ -304,6 +306,12 @@ create policy "team_members_insert_owner_or_invitee"
 on public.team_members for insert
 with check (
   public.is_team_owner(team_id)
+  or exists (
+    select 1
+    from public.teams team
+    where team.id = team_members.team_id
+      and team.owner_id = auth.uid()
+  )
   or (
     user_id = auth.uid()
     and exists (

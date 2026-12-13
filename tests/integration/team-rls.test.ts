@@ -22,4 +22,9 @@ describe("team RLS schema", () => {
     expect(schema).toContain("public.is_team_editor");
     expect(schema).toContain("public.is_team_member");
   });
+
+  it("allows the team owner bootstrap member row during team creation", () => {
+    expect(schema).toContain("or exists (");
+    expect(schema).toContain("team.owner_id = auth.uid()");
+  });
 });

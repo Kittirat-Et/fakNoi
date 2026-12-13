@@ -125,3 +125,131 @@ as $$
       and tm.role in ('owner', 'editor')
   );
 $$;
+
+create or replace function public.create_snippet(
+  p_title text,
+  p_description text,
+  p_team_id uuid,
+  p_visibility text,
+  p_password_hash text,
+  p_expires_at timestamptz,
+  p_commit_message text,
+  p_files jsonb
+)
+returns uuid
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  v_snippet_id uuid;
+  v_version_id uuid;
+  v_owner_id uuid := auth.uid();
+  v_file jsonb;
+begin
+  if v_owner_id is null then
+    raise exception 'UNAUTHENTICATED';
+  end if;
+
+  if p_visibility = 'team' and (p_team_id is null or not public.is_team_editor(p_team_id)) then
+    raise exception 'FORBIDDEN';
+  end if;
+
+  insert into public.snippets (
+    slug, owner_id, team_id, title, description, visibility, password_hash, expires_at
+  ) values (
+    substr(replace(gen_random_uuid()::text, '-', ''), 1, 12),
+    v_owner_id, p_team_id, p_title, p_description, p_visibility, p_password_hash, p_expires_at
+  )
+  returning id into v_snippet_id;
+
+  insert into public.snippet_versions (
+    snippet_id, version_number, commit_message, created_by
+  ) values (
+    v_snippet_id, 1, p_commit_message, v_owner_id
+  )
+  returning id into v_version_id;
+
+  for v_file in select * from jsonb_array_elements(p_files)
+  loop
+    insert into public.snippet_files (
+      version_id, filename, language, content
+    ) values (
+      v_version_id,
+      v_file->>'filename',
+      v_file->>'language',
+      v_file->>'content'
+    );
+  end loop;
+
+  return v_snippet_id;
+end;
+$$;
+
+create or replace function public.create_snippet_version(
+  p_snippet_id uuid,
+  p_commit_message text,
+  p_files jsonb
+)
+returns uuid
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  v_owner_id uuid := auth.uid();
+  v_team_id uuid;
+  v_snippet_owner uuid;
+  v_visibility text;
+  v_version_id uuid;
+  v_next_number integer;
+  v_file jsonb;
+begin
+  if v_owner_id is null then
+    raise exception 'UNAUTHENTICATED';
+  end if;
+
+  select team_id, owner_id, visibility
+    into v_team_id, v_snippet_owner, v_visibility
+  from public.snippets
+  where id = p_snippet_id;
+
+  if not found then
+    raise exception 'NOT_FOUND';
+  end if;
+
+  if v_visibility = 'team' then
+    if not public.is_team_editor(v_team_id) then
+      raise exception 'FORBIDDEN';
+    end if;
+  elsif v_snippet_owner <> v_owner_id then
+    raise exception 'FORBIDDEN';
+  end if;
+
+  select coalesce(max(version_number), 0) + 1
+    into v_next_number
+  from public.snippet_versions
+  where snippet_id = p_snippet_id;
+
+  insert into public.snippet_versions (
+    snippet_id, version_number, commit_message, created_by
+  ) values (
+    p_snippet_id, v_next_number, p_commit_message, v_owner_id
+  )
+  returning id into v_version_id;
+
+  for v_file in select * from jsonb_array_elements(p_files)
+  loop
+    insert into public.snippet_files (
+      version_id, filename, language, content
+    ) values (
+      v_version_id,
+      v_file->>'filename',
+      v_file->>'language',
+      v_file->>'content'
+    );
+  end loop;
+
+  return v_version_id;
+end;
+$$;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { teamInviteSchema } from "../../src/lib/validation/team";
+import { canManageTeam } from "../../src/lib/teams/service";
 
 describe("team validation", () => {
   it("accepts editor and viewer invitations", () => {
@@ -14,6 +15,17 @@ describe("team validation", () => {
       email: "member@example.com",
       role: "viewer",
     }).success).toBe(true);
+  });
+
+  describe("team role authorization", () => {
+    it("allows owners to manage membership", () => {
+      expect(canManageTeam("owner")).toBe(true);
+    });
+
+    it("blocks editors and viewers from membership management", () => {
+      expect(canManageTeam("editor")).toBe(false);
+      expect(canManageTeam("viewer")).toBe(false);
+    });
   });
 
   it("rejects owner invitations", () => {

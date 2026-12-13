@@ -253,3 +253,195 @@ begin
   return v_version_id;
 end;
 $$;
+
+create or replace function public.create_team(p_name text, p_slug text)
+returns uuid
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  v_team_id uuid;
+  v_owner_id uuid := auth.uid();
+begin
+  if v_owner_id is null then
+    raise exception 'UNAUTHENTICATED';
+  end if;
+
+  insert into public.teams (name, slug, owner_id)
+  values (p_name, p_slug, v_owner_id)
+  returning id into v_team_id;
+
+  insert into public.team_members (team_id, user_id, role)
+  values (v_team_id, v_owner_id, 'owner');
+
+  return v_team_id;
+end;
+$$;
+
+create policy "teams_select_members"
+on public.teams for select
+using (public.is_team_member(id) or owner_id = auth.uid());
+
+create policy "teams_insert_owner"
+on public.teams for insert
+with check (owner_id = auth.uid());
+
+create policy "teams_update_owner"
+on public.teams for update
+using (owner_id = auth.uid())
+with check (owner_id = auth.uid());
+
+create policy "teams_delete_owner"
+on public.teams for delete
+using (owner_id = auth.uid());
+
+create policy "team_members_select_members"
+on public.team_members for select
+using (public.is_team_member(team_id) or user_id = auth.uid());
+
+create policy "team_members_insert_owner_or_invitee"
+on public.team_members for insert
+with check (
+  public.is_team_owner(team_id)
+  or (
+    user_id = auth.uid()
+    and exists (
+      select 1
+      from public.team_invitations invitation
+      where invitation.team_id = team_members.team_id
+        and lower(invitation.email) = lower(coalesce(auth.jwt()->>'email', ''))
+        and invitation.accepted_at is null
+        and invitation.expires_at > now()
+    )
+  )
+);
+
+create policy "team_members_update_owner"
+on public.team_members for update
+using (public.is_team_owner(team_id))
+with check (public.is_team_owner(team_id) and role in ('owner', 'editor', 'viewer'));
+
+create policy "team_members_delete_owner"
+on public.team_members for delete
+using (public.is_team_owner(team_id));
+
+create policy "team_invitations_select_owner"
+on public.team_invitations for select
+using (
+  public.is_team_owner(team_id)
+  or lower(email) = lower(coalesce(auth.jwt()->>'email', ''))
+);
+
+create policy "team_invitations_insert_owner"
+on public.team_invitations for insert
+with check (public.is_team_owner(team_id) and invited_by = auth.uid());
+
+create policy "team_invitations_update_owner_or_invitee"
+on public.team_invitations for update
+using (
+  public.is_team_owner(team_id)
+  or lower(email) = lower(coalesce(auth.jwt()->>'email', ''))
+)
+with check (
+  public.is_team_owner(team_id)
+  or lower(email) = lower(coalesce(auth.jwt()->>'email', ''))
+);
+
+create policy "team_invitations_delete_owner"
+on public.team_invitations for delete
+using (public.is_team_owner(team_id));
+
+create policy "snippets_select_private_owner"
+on public.snippets for select
+using (
+  (visibility = 'private' and owner_id = auth.uid())
+  or (visibility = 'team' and public.is_team_member(team_id))
+);
+
+create policy "snippets_insert_authorized"
+on public.snippets for insert
+with check (
+  owner_id = auth.uid()
+  and (
+    visibility <> 'team'
+    or public.is_team_editor(team_id)
+  )
+);
+
+create policy "snippets_update_authorized"
+on public.snippets for update
+using (
+  (visibility = 'private' and owner_id = auth.uid())
+  or (visibility = 'team' and public.is_team_editor(team_id))
+)
+with check (
+  (visibility = 'private' and owner_id = auth.uid())
+  or (visibility = 'team' and public.is_team_editor(team_id))
+);
+
+create policy "snippets_delete_owner"
+on public.snippets for delete
+using (
+  owner_id = auth.uid()
+  or (visibility = 'team' and public.is_team_owner(team_id))
+);
+
+create policy "snippet_versions_select_authorized"
+on public.snippet_versions for select
+using (
+  exists (
+    select 1
+    from public.snippets snippet
+    where snippet.id = snippet_versions.snippet_id
+      and (
+        (snippet.visibility = 'private' and snippet.owner_id = auth.uid())
+        or (snippet.visibility = 'team' and public.is_team_member(snippet.team_id))
+      )
+  )
+);
+
+create policy "snippet_versions_insert_authorized"
+on public.snippet_versions for insert
+with check (
+  created_by = auth.uid()
+  and exists (
+    select 1
+    from public.snippets snippet
+    where snippet.id = snippet_versions.snippet_id
+      and (
+        (snippet.visibility = 'private' and snippet.owner_id = auth.uid())
+        or (snippet.visibility = 'team' and public.is_team_editor(snippet.team_id))
+      )
+  )
+);
+
+create policy "snippet_files_select_authorized"
+on public.snippet_files for select
+using (
+  exists (
+    select 1
+    from public.snippet_versions version
+    join public.snippets snippet on snippet.id = version.snippet_id
+    where version.id = snippet_files.version_id
+      and (
+        (snippet.visibility = 'private' and snippet.owner_id = auth.uid())
+        or (snippet.visibility = 'team' and public.is_team_member(snippet.team_id))
+      )
+  )
+);
+
+create policy "snippet_files_insert_authorized"
+on public.snippet_files for insert
+with check (
+  exists (
+    select 1
+    from public.snippet_versions version
+    join public.snippets snippet on snippet.id = version.snippet_id
+    where version.id = snippet_files.version_id
+      and (
+        (snippet.visibility = 'private' and snippet.owner_id = auth.uid())
+        or (snippet.visibility = 'team' and public.is_team_editor(snippet.team_id))
+      )
+  )
+);

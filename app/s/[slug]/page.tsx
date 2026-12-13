@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { PasswordUnlock } from "../../../components/share/password-unlock";
-import { getPublicSnippetMetadata, type AuthorizedSnippetPayload } from "../../actions/share";
+import { PasswordUnlock } from "../../../src/components/share/password-unlock";
+import { getPublicSnippetMetadata, type AuthorizedSnippetPayload } from "../../../src/app/actions/share";
 
 export default function PublicSnippetPage() {
   const params = useParams<{ slug: string }>();

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { createTeam } from "../../../actions/teams";
+import { createTeam } from "../../../../src/app/actions/teams";
 
 export default function NewTeamPage() {
   const [name, setName] = useState("");

@@ -1,5 +1,5 @@
-import { createClient } from "../../../../lib/supabase/server";
-import { SnippetViewer } from "../../../../components/snippets/snippet-viewer";
+import { createClient } from "../../../../src/lib/supabase/server";
+import { SnippetViewer } from "../../../../src/components/snippets/snippet-viewer";
 
 export default async function SnippetPage({
   params,

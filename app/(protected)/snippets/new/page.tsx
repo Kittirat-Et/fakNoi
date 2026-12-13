@@ -1,4 +1,4 @@
-import { SnippetEditor } from "../../../../components/snippets/snippet-editor";
+import { SnippetEditor } from "../../../../src/components/snippets/snippet-editor";
 
 export default function NewSnippetPage() {
   return (

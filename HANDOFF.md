@@ -1,7 +1,7 @@
 # Project Handoff Summary
 
-**Last Updated:** 2026-12-13 22:15
-**Current Phase:** Implementation Complete / Live Supabase Verification Pending
+**Last Updated:** 2026-12-13 22:55
+**Current Phase:** Vercel Deployment Fixes Applied / Supabase Verification Pending
 **Active Spec:** `SPEC.md`
 **TDD Stage:** Green / Refactored
 
@@ -11,6 +11,9 @@
 - Added Vitest unit/integration coverage and Playwright critical-flow coverage.
 - Added Supabase schema source and an initial migration copy.
 - Updated Next.js routes for the App Router and Cache Components runtime requirements.
+- Replaced the scaffold landing page with the product landing view.
+- Moved the cleanup endpoint to `app/api/cleanup-expired/route.ts`.
+- Migrated Next.js middleware convention to `proxy.ts`.
 
 ## 2. Test Suite & Verification Status
 - **Unit / Integration Tests (`vitest`):** 50/50 passed

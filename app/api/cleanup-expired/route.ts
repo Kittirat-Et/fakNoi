@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { cleanupExpiredSnippets } from "../../../../src/lib/lifecycle/cleanup";
+import { cleanupExpiredSnippets } from "../../../src/lib/lifecycle/cleanup";
 
 export async function POST(request: NextRequest) {
   const secret = process.env.CRON_SECRET;

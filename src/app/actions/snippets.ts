@@ -48,7 +48,7 @@ export async function createSnippet(input: unknown): Promise<ActionResult<Snippe
 
   const { data: snippet } = await supabase
     .from("snippets")
-    .select("id, slug, owner_id, team_id, title, description, visibility, password_hash, expires_at, created_at, updated_at")
+    .select("id, slug, owner_id, team_id, title, description, visibility, expires_at, created_at, updated_at")
     .eq("id", data)
     .single();
 
@@ -67,7 +67,7 @@ export async function createSnippet(input: unknown): Promise<ActionResult<Snippe
       title: snippet.title,
       description: snippet.description,
       visibility: snippet.visibility as Snippet["visibility"],
-      passwordHash: snippet.password_hash,
+      passwordHash: null,
       expiresAt: snippet.expires_at,
       createdAt: snippet.created_at,
       updatedAt: snippet.updated_at,

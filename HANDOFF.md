@@ -13,7 +13,7 @@
 - Updated Next.js routes for the App Router and Cache Components runtime requirements.
 
 ## 2. Test Suite & Verification Status
-- **Unit / Integration Tests (`vitest`):** 49/49 passed
+- **Unit / Integration Tests (`vitest`):** 50/50 passed
 - **E2E Tests (`playwright`):** 2/2 passed
 - **RLS / Integration Tests:** Static RLS/schema coverage passed (14/14 Vitest files); live multi-role Supabase RLS tests were not runnable because local Docker Supabase startup failed.
 - **Typecheck & Lint:** Passed (`npx tsc --noEmit` and `npm run lint`)

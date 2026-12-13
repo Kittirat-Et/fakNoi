@@ -1,60 +1,43 @@
 # Project Handoff Summary
 
-**Last Updated:** 2026-12-13 22:55
-**Current Phase:** Vercel Deployment Fixes Applied / Supabase Verification Pending
-**Active Spec:** `SPEC.md`
+**Last Updated:** 2026-12-13 23:20
+**Current Phase:** Production deployment live; Supabase configuration pending
+**Active Spec:** `specs/06-cleanup-polish.md`
 **TDD Stage:** Green / Refactored
 
 ## 1. Summary of Changes
-- Implemented the full three-phase product scaffold, authentication, snippets, immutable versions, teams, invitations, RLS policies, public sharing, password gates, expiration, copy/download, ZIP export, cleanup, and responsive states.
-- Added feature specifications under `specs/`.
-- Added Vitest unit/integration coverage and Playwright critical-flow coverage.
-- Added Supabase schema source and an initial migration copy.
-- Updated Next.js routes for the App Router and Cache Components runtime requirements.
-- Replaced the scaffold landing page with the product landing view.
-- Moved the cleanup endpoint to `app/api/cleanup-expired/route.ts`.
-- Migrated Next.js middleware convention to `proxy.ts`.
-- Replaced the scaffold landing page and moved cleanup to the App Router.
-- Added hourly cleanup scheduling in `vercel.json`.
+- The full snippet-sharing app is implemented across authentication, snippets, immutable versions, teams, sharing, and cleanup.
+- Deployed the current app to `https://faknoina.vercel.app`; the homepage returns HTTP 200 with the product title.
+- Made the Vercel Hobby cleanup schedule daily and added a GET handler for Vercel Cron while preserving POST compatibility.
+- Replaced starter metadata with product title and description.
 
 ## 2. Test Suite & Verification Status
-- **Unit / Integration Tests (`vitest`):** 53/53 passed
-- **E2E Tests (`playwright`):** 2/2 passed
-- **RLS / Integration Tests:** Static RLS/schema coverage passed (14/14 Vitest files); live multi-role Supabase RLS tests were not runnable because local Docker Supabase startup failed.
-- **Typecheck & Lint:** Passed (`npx tsc --noEmit` and `npm run lint`)
-- **Production Build:** Passed (`npm run build`)
-- **Next Failing Test:** None in the implemented Vitest and Playwright suites
+- **Unit / Integration Tests (`vitest`):** 56/56 passed
+- **E2E Tests (`playwright`):** Last recorded 2/2 passed; not rerun for this deployment-only change
+- **RLS / Integration Tests:** Static schema and policy tests pass; live multi-role Supabase testing remains pending
+- **Typecheck & Lint:** Passed (`npm run typecheck` and `npm run lint`)
+- **Production Build:** Passed (`npm run build`); Vercel deployment is Ready and production homepage verifies with HTTP 200
+- **Next Failing Test:** None
 
 ## 3. Modified & Created Files
-- `SPEC.md` - Binding project specification
-- `specs/*.md` - Six binding feature specifications
-- `app/` - App Router pages and routes
-- `src/app/actions/` - Server Actions for snippets, teams, invitations, and public sharing
-- `src/components/` - Snippet, team, export, and share UI components
-- `src/lib/` - Validation, Supabase, security, lifecycle, export, and highlighting helpers
-- `supabase/schema.sql` - Canonical database schema and RLS source
-- `supabase/migrations/20261213000000_initial.sql` - Initial migration copy
-- `tests/unit/`, `tests/integration/`, `tests/e2e/` - Test coverage
-- `docs/superpowers/plans/2026-12-13-team-snippet-app.md` - Executed implementation plan
+- `app/api/cleanup-expired/route.ts` - Supports Vercel Cron GET and retains POST
+- `app/layout.tsx` - Product metadata
+- `vercel.json` - Daily Hobby-compatible cleanup schedule
+- `tests/integration/deployment-routes.test.ts` - Cron and metadata regression checks
+- `specs/06-cleanup-polish.md` - Documents deployment cadence and method
 
 ## 4. Environment & Database Updates
-- **New `.env` variables:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and optional `CRON_SECRET`
-- **Database / RLS changes:** Schema and RLS policies are implemented in `supabase/schema.sql`; migration copy is in `supabase/migrations/`.
-- **Local Supabase:** CLI initialized and Docker start attempted. Docker Desktop returned a container API health HTTP 500, so live database start/reset was not completed.
+- **New `.env` variables:** None added locally or to Vercel
+- **Database / RLS changes:** None
+- **Vercel Production Environment:** No environment variables are configured yet.
 
 ## 5. Known Issues & Untested Edge Cases
-- Live Supabase Auth and multi-role RLS behavior requires real local or hosted Supabase credentials.
-- GitHub OAuth and email redirect callbacks require provider configuration in Supabase.
-- Team invitations currently create hashed invitation records but do not send email.
-- Cleanup route requires `CRON_SECRET` and `SUPABASE_SERVICE_ROLE_KEY` from the server environment.
-- Live team ownership transfer was not implemented.
-- The migration/provider of expired-record cleanup is server-controlled and retention policy remains configurable.
-- npm reported 3 dependency audit findings (1 moderate, 2 critical); no forced dependency upgrade was applied.
-- Next.js reports the `middleware` convention as deprecated and recommends migration to `proxy`.
+- Sign-in, database access, and cleanup require `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `CRON_SECRET` in Vercel.
+- The cleanup endpoint currently rejects unauthenticated requests with HTTP 401, as intended until `CRON_SECRET` is configured.
+- Hosted Supabase schema and GitHub OAuth callback settings still need to be configured and verified.
+- Live Supabase Auth and multi-role RLS behavior remain untested.
 
 ## 6. Next Recommended Steps
-1. Repair the Docker Desktop socket/API health issue and run `npx supabase start && npx supabase db reset`.
-2. Configure `.env.local` with local or hosted Supabase URL, anon key, service-role key, and `CRON_SECRET`.
-3. Configure GitHub OAuth and email redirect URLs in Supabase.
-4. Add live Supabase RLS integration tests for anon, owner, editor, viewer, outsider, and public-share contexts.
-5. Deploy and schedule `/api/cleanup-expired` with the protected bearer secret.
+1. Add the Supabase URL, anon key, service-role key, and a strong `CRON_SECRET` to the Vercel Production environment, then redeploy.
+2. Apply `supabase/schema.sql` to the hosted Supabase project and configure GitHub OAuth redirect URLs.
+3. Verify sign-in, cleanup authorization, and critical E2E flows against the deployed app.

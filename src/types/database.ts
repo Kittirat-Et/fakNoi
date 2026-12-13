@@ -18,6 +18,18 @@ export interface TeamMember {
   updatedAt: string;
 }
 
+export interface TeamInvitation {
+  id: string;
+  teamId: string;
+  email: string;
+  role: "editor" | "viewer";
+  tokenHash: string;
+  invitedBy: string;
+  expiresAt: string;
+  acceptedAt: string | null;
+  createdAt: string;
+}
+
 export interface Snippet {
   id: string;
   slug: string;

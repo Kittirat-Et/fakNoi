@@ -14,6 +14,8 @@
 - Replaced the scaffold landing page with the product landing view.
 - Moved the cleanup endpoint to `app/api/cleanup-expired/route.ts`.
 - Migrated Next.js middleware convention to `proxy.ts`.
+- Replaced the scaffold landing page and moved cleanup to the App Router.
+- Added hourly cleanup scheduling in `vercel.json`.
 
 ## 2. Test Suite & Verification Status
 - **Unit / Integration Tests (`vitest`):** 53/53 passed

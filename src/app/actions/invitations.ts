@@ -4,12 +4,16 @@ import { createHash, randomUUID } from "node:crypto";
 import { createClient } from "../../lib/supabase/server";
 import { teamInviteSchema } from "../../lib/validation/team";
 import type { TeamInvitation } from "../../types/database";
+import { consumeRateLimit } from "../../lib/security/rate-limit";
 
 export type InvitationResult<T> =
   | { ok: true; data: T }
   | { ok: false; error: { code: "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "VALIDATION_ERROR" | "DATABASE_ERROR"; message: string } };
 
 export async function inviteTeamMember(input: unknown): Promise<InvitationResult<TeamInvitation>> {
+  if (!consumeRateLimit("invite:team", 20, 60_000)) {
+    return { ok: false, error: { code: "FORBIDDEN", message: "Too many invitations" } };
+  }
   const parsed = teamInviteSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: { code: "VALIDATION_ERROR", message: "Invalid invitation" } };

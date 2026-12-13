@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { passwordUnlockSchema } from "../../lib/validation/snippet";
 import { assertShareAccess } from "../../lib/share/access";
 import { verifyPassword } from "../../lib/share/password";
+import { consumeRateLimit } from "../../lib/security/rate-limit";
 
 export interface AuthorizedSnippetPayload {
   title: string;
@@ -16,6 +17,9 @@ export type ShareResult<T> =
   | { ok: false; error: { code: "NOT_FOUND" | "EXPIRED" | "INVALID_PASSWORD" | "VALIDATION_ERROR"; message: string } };
 
 function serviceClient() {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return null;
+  }
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
@@ -33,6 +37,9 @@ export async function getPublicSnippetMetadata(slug: string): Promise<ShareResul
   }
 
   const supabase = serviceClient();
+  if (!supabase) {
+    return { ok: false, error: { code: "NOT_FOUND", message: "Snippet unavailable" } };
+  }
   const { data: snippet } = await supabase
     .from("snippets")
     .select("slug, title, description, visibility, password_hash, expires_at")
@@ -68,12 +75,18 @@ export async function getPublicSnippetMetadata(slug: string): Promise<ShareResul
 }
 
 export async function unlockPublicSnippet(input: unknown): Promise<ShareResult<AuthorizedSnippetPayload>> {
+  if (!consumeRateLimit(`unlock:${input && typeof input === "object" && "slug" in input ? String(input.slug) : "unknown"}`, 10, 60_000)) {
+    return { ok: false, error: { code: "INVALID_PASSWORD", message: "Too many attempts" } };
+  }
   const parsed = passwordUnlockSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: { code: "VALIDATION_ERROR", message: "Invalid unlock request" } };
   }
 
   const supabase = serviceClient();
+  if (!supabase) {
+    return { ok: false, error: { code: "NOT_FOUND", message: "Snippet unavailable" } };
+  }
   const { data: snippet } = await supabase
     .from("snippets")
     .select("id, title, description, visibility, password_hash, expires_at")

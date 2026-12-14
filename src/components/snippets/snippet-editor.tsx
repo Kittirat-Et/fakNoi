@@ -18,7 +18,7 @@ export function SnippetEditor() {
 
   return (
     <form
-      className="space-y-6"
+      className="space-y-8"
       onSubmit={(event) => {
         event.preventDefault();
         startTransition(async () => {
@@ -40,49 +40,85 @@ export function SnippetEditor() {
         });
       }}
     >
-      <label className="block">
-        <span className="mb-1 block text-sm font-medium">Title</span>
-        <input className="w-full rounded-md border px-3 py-2" value={title} onChange={(event) => setTitle(event.target.value)} />
-      </label>
-      <label className="block">
-        <span className="mb-1 block text-sm font-medium">Description</span>
-        <textarea className="w-full rounded-md border px-3 py-2" value={description} onChange={(event) => setDescription(event.target.value)} />
-      </label>
-      <label className="block">
-        <span className="mb-1 block text-sm font-medium">Visibility</span>
-        <select className="rounded-md border px-3 py-2" value={visibility} onChange={(event) => setVisibility(event.target.value as typeof visibility)}>
-          <option value="private">Private</option>
-          <option value="team">Team</option>
-          <option value="public_link">Public link</option>
-        </select>
-      </label>
-      {visibility === "team" && (
+      <fieldset className="grid gap-5 sm:grid-cols-2">
+        <legend className="mb-5 text-lg font-semibold">Snippet details</legend>
         <label className="block">
-          <span className="mb-1 block text-sm font-medium">Team ID</span>
-          <input className="w-full rounded-md border px-3 py-2" value={teamId} onChange={(event) => setTeamId(event.target.value)} />
+          <span className="mb-2 block text-sm font-medium">Title</span>
+          <input
+            className="w-full rounded-lg border border-input bg-card px-3 py-3 text-foreground outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+          />
         </label>
-      )}
-      <label className="block">
-        <span className="mb-1 block text-sm font-medium">Expiration</span>
-        <select className="rounded-md border px-3 py-2" value={ttl} onChange={(event) => setTtl(event.target.value as typeof ttl)}>
-          <option value="none">No expiration</option>
-          <option value="1h">1 hour</option>
-          <option value="24h">24 hours</option>
-          <option value="7d">7 days</option>
-          <option value="custom">Custom timestamp</option>
-        </select>
-      </label>
-      {ttl === "custom" && (
         <label className="block">
-          <span className="mb-1 block text-sm font-medium">Expires at</span>
-          <input className="w-full rounded-md border px-3 py-2" type="datetime-local" value={customExpiration} onChange={(event) => setCustomExpiration(event.target.value)} />
+          <span className="mb-2 block text-sm font-medium">Visibility</span>
+          <select
+            className="w-full rounded-lg border border-input bg-card px-3 py-3 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            value={visibility}
+            onChange={(event) => setVisibility(event.target.value as typeof visibility)}
+          >
+            <option value="private">Private</option>
+            <option value="team">Team</option>
+            <option value="public_link">Public link</option>
+          </select>
         </label>
-      )}
+        <label className="block sm:col-span-2">
+          <span className="mb-2 block text-sm font-medium">Description</span>
+          <textarea
+            className="min-h-24 w-full rounded-lg border border-input bg-card px-3 py-3 text-foreground outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring"
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+          />
+        </label>
+        {visibility === "team" && (
+          <label className="block sm:col-span-2">
+            <span className="mb-2 block text-sm font-medium">Team ID</span>
+            <input
+              className="w-full rounded-lg border border-input bg-card px-3 py-3 text-foreground outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring"
+              value={teamId}
+              onChange={(event) => setTeamId(event.target.value)}
+            />
+          </label>
+        )}
+        <label className="block">
+          <span className="mb-2 block text-sm font-medium">Expiration</span>
+          <select
+            className="w-full rounded-lg border border-input bg-card px-3 py-3 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            value={ttl}
+            onChange={(event) => setTtl(event.target.value as typeof ttl)}
+          >
+            <option value="none">No expiration</option>
+            <option value="1h">1 hour</option>
+            <option value="24h">24 hours</option>
+            <option value="7d">7 days</option>
+            <option value="custom">Custom timestamp</option>
+          </select>
+        </label>
+        {ttl === "custom" && (
+          <label className="block">
+            <span className="mb-2 block text-sm font-medium">Expires at</span>
+            <input
+              className="w-full rounded-lg border border-input bg-card px-3 py-3 text-foreground outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring"
+              type="datetime-local"
+              value={customExpiration}
+              onChange={(event) => setCustomExpiration(event.target.value)}
+            />
+          </label>
+        )}
+      </fieldset>
       <FileEditor files={files} onChange={setFiles} />
-      <button className="rounded-md bg-black px-4 py-2 text-white" disabled={pending} type="submit">
+      <button
+        className="rounded-lg bg-primary px-5 py-3 font-medium text-primary-foreground transition-colors hover:bg-[#793824] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
+        disabled={pending}
+        type="submit"
+      >
         {pending ? "Creating..." : "Create snippet"}
       </button>
-      {result && <p role="status">{result}</p>}
+      {result && (
+        <p role="status" className="border-l-2 border-primary bg-card px-4 py-3 text-sm">
+          {result}
+        </p>
+      )}
     </form>
   );
 }

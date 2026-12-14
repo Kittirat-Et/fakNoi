@@ -22,7 +22,13 @@ export default async function SnippetPage({
     .single();
 
   if (!snippet) {
-    return <main className="mx-auto max-w-4xl p-6"><p role="alert">Snippet not found</p></main>;
+    return (
+      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10 sm:px-8 sm:py-12">
+        <p role="alert" className="border-l-2 border-destructive bg-card px-4 py-3 text-sm text-foreground">
+          Snippet not found
+        </p>
+      </main>
+    );
   }
 
   const { data: versions } = await supabase
@@ -39,7 +45,13 @@ export default async function SnippetPage({
     ?? normalizedVersions.at(-1);
 
   if (!selected) {
-    return <main className="mx-auto max-w-4xl p-6"><p>No versions available</p></main>;
+    return (
+      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10 sm:px-8 sm:py-12">
+        <p className="border-l-2 border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+          No versions available
+        </p>
+      </main>
+    );
   }
 
   const { data: files } = await supabase
@@ -48,7 +60,7 @@ export default async function SnippetPage({
     .eq("version_id", selected.id);
 
   return (
-    <main className="mx-auto max-w-4xl p-6">
+    <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10 sm:px-8 sm:py-12">
       <SnippetViewer
         title={snippet.title}
         slug={slug}

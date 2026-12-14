@@ -22,15 +22,15 @@ export async function FileViewer({
   }
 
   return (
-    <article className="overflow-hidden rounded-md border">
-      <header className="flex items-center justify-between border-b px-3 py-2">
-        <h2 className="font-mono text-sm">{filename}</h2>
-        <div className="flex gap-2">
+    <article className="overflow-hidden border border-border bg-card">
+      <header className="flex flex-col gap-3 border-b border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="min-w-0 break-all font-mono text-sm text-muted-foreground">{filename}</h2>
+        <div className="flex shrink-0 gap-2">
           <CopyButton content={content} />
           <DownloadButton filename={filename} content={content} />
         </div>
       </header>
-      <div dangerouslySetInnerHTML={{ __html: highlighted }} />
+      <div className="overflow-x-auto" dangerouslySetInnerHTML={{ __html: highlighted }} />
     </article>
   );
 }

@@ -1,28 +1,31 @@
 import Link from "next/link";
 import { createClient } from "../../../src/lib/supabase/server";
+import { SnippetList } from "../../../src/components/snippets/snippet-list";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: snippets } = await supabase
     .from("snippets")
-    .select("slug, title, description, updated_at")
+    .select("slug, title, description, visibility, updated_at")
     .order("updated_at", { ascending: false });
 
   return (
-    <main className="mx-auto max-w-4xl p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Snippets</h1>
-        <Link className="rounded-md bg-black px-4 py-2 text-white" href="/snippets/new">New snippet</Link>
+    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Snippets</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Your personal and shared team code drawers.
+          </p>
+        </div>
+        <Link
+          href="/teams/new"
+          className="inline-flex h-8 items-center rounded-md border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          New team
+        </Link>
       </div>
-      {!snippets?.length && <p>No snippets yet.</p>}
-      <div className="grid gap-3">
-        {snippets?.map((snippet) => (
-          <Link className="rounded-md border p-4" href={`/snippets/${snippet.slug}`} key={snippet.slug}>
-            <h2 className="font-semibold">{snippet.title}</h2>
-            {snippet.description && <p className="mt-1 text-sm text-zinc-600">{snippet.description}</p>}
-          </Link>
-        ))}
-      </div>
+      <SnippetList snippets={snippets ?? []} />
     </main>
   );
 }

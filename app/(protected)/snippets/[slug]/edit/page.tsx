@@ -1,7 +1,7 @@
 export default function EditSnippetPage() {
   return (
-    <main className="mx-auto max-w-4xl p-6">
-      <h1 className="text-2xl font-semibold">Edit snippet</h1>
+    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+      <h1 className="text-2xl font-semibold tracking-tight text-foreground">Edit snippet</h1>
     </main>
   );
 }

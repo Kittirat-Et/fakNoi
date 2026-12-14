@@ -1,6 +1,5 @@
 import { codeToHtml } from "shiki";
-import { CopyButton } from "./copy-button";
-import { DownloadButton } from "./download-button";
+import { FileHeader } from "./file-header";
 
 export async function FileViewer({
   filename,
@@ -15,22 +14,25 @@ export async function FileViewer({
   try {
     highlighted = await codeToHtml(content, {
       lang: language === "text" ? "text" : language,
-      theme: "github-dark",
+      themes: {
+        light: "github-light",
+        dark: "github-dark",
+      },
     });
   } catch {
-    highlighted = await codeToHtml(content, { lang: "text", theme: "github-dark" });
+    highlighted = await codeToHtml(content, {
+      lang: "text",
+      themes: {
+        light: "github-light",
+        dark: "github-dark",
+      },
+    });
   }
 
   return (
-    <article className="overflow-hidden rounded-md border">
-      <header className="flex items-center justify-between border-b px-3 py-2">
-        <h2 className="font-mono text-sm">{filename}</h2>
-        <div className="flex gap-2">
-          <CopyButton content={content} />
-          <DownloadButton filename={filename} content={content} />
-        </div>
-      </header>
-      <div dangerouslySetInnerHTML={{ __html: highlighted }} />
+    <article className="overflow-hidden rounded-lg border border-border bg-card">
+      <FileHeader filename={filename} language={language} content={content} />
+      <div className="overflow-x-auto bg-card" dangerouslySetInnerHTML={{ __html: highlighted }} />
     </article>
   );
 }

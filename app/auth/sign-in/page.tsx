@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Code2 } from "lucide-react";
 import { createClient } from "../../../src/lib/supabase/client";
 
 export default function SignInPage() {
@@ -8,38 +9,70 @@ export default function SignInPage() {
   const [message, setMessage] = useState("");
 
   return (
-    <main className="mx-auto max-w-md p-8">
-      <h1 className="mb-6 text-2xl font-semibold">Sign in</h1>
-      <button
-        className="mb-4 w-full rounded-md border px-4 py-2"
-        onClick={async () => {
-          await createClient().auth.signInWithOAuth({
-            provider: "github",
-            options: { redirectTo: `${location.origin}/auth/callback` },
-          });
-        }}
-      >
-        Continue with GitHub
-      </button>
-      <form
-        onSubmit={async (event) => {
-          event.preventDefault();
-          const supabase = createClient();
-          const { error } = await supabase.auth.signInWithOtp({
-            email,
-            options: { emailRedirectTo: `${location.origin}/auth/callback` },
-          });
-          setMessage(error ? "Could not send sign-in link" : "Check your email");
-        }}
-        className="space-y-3"
-      >
-        <label className="block">
-          <span className="mb-1 block text-sm">Email</span>
-          <input className="w-full rounded-md border px-3 py-2" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
-        </label>
-        <button className="w-full rounded-md bg-black px-4 py-2 text-white" type="submit">Email sign-in link</button>
-      </form>
-      {message && <p role="status" className="mt-4">{message}</p>}
+    <main className="mx-auto flex min-h-screen w-full max-w-md items-center justify-center px-4 py-12">
+      <section className="w-full rounded-lg border border-border bg-card p-6 sm:p-8">
+        <div className="mb-6 flex items-center gap-2.5">
+          <Code2 className="h-5 w-5 text-primary" aria-hidden="true" />
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">Sign in</h1>
+        </div>
+
+        <button
+          type="button"
+          className="mb-5 inline-flex h-10 w-full items-center justify-center rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+          onClick={async () => {
+            await createClient().auth.signInWithOAuth({
+              provider: "github",
+              options: { redirectTo: `${location.origin}/auth/callback` },
+            });
+          }}
+        >
+          Continue with GitHub
+        </button>
+
+        <div className="relative my-5">
+          <div className="absolute inset-0 flex items-center" aria-hidden="true">
+            <div className="w-full border-t border-border" />
+          </div>
+          <div className="relative flex justify-center text-xs">
+            <span className="bg-card px-2 text-muted-foreground">or with email</span>
+          </div>
+        </div>
+
+        <form
+          onSubmit={async (event) => {
+            event.preventDefault();
+            const supabase = createClient();
+            const { error } = await supabase.auth.signInWithOtp({
+              email,
+              options: { emailRedirectTo: `${location.origin}/auth/callback` },
+            });
+            setMessage(error ? "Could not send sign-in link" : "Check your email");
+          }}
+          className="space-y-4"
+        >
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-medium text-foreground">Email</span>
+            <input
+              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </label>
+          <button
+            className="inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            type="submit"
+          >
+            Email sign-in link
+          </button>
+        </form>
+
+        {message && (
+          <p role="status" className="mt-4 text-sm text-muted-foreground">
+            {message}
+          </p>
+        )}
+      </section>
     </main>
   );
 }

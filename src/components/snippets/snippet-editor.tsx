@@ -13,7 +13,7 @@ export function SnippetEditor() {
   const [ttl, setTtl] = useState<"none" | "1h" | "24h" | "7d" | "custom">("none");
   const [customExpiration, setCustomExpiration] = useState("");
   const [files, setFiles] = useState([{ filename: "index.txt", content: "" }]);
-  const [result, setResult] = useState("");
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
   return (
@@ -36,53 +36,105 @@ export function SnippetEditor() {
                 : ttlExpiration(ttl, new Date())?.toISOString() ?? null,
             files,
           });
-          setResult(response.ok ? "Snippet created" : response.error.message);
+          setResult({
+            ok: response.ok,
+            text: response.ok ? "Snippet created" : response.error.message,
+          });
         });
       }}
     >
-      <label className="block">
-        <span className="mb-1 block text-sm font-medium">Title</span>
-        <input className="w-full rounded-md border px-3 py-2" value={title} onChange={(event) => setTitle(event.target.value)} />
-      </label>
-      <label className="block">
-        <span className="mb-1 block text-sm font-medium">Description</span>
-        <textarea className="w-full rounded-md border px-3 py-2" value={description} onChange={(event) => setDescription(event.target.value)} />
-      </label>
-      <label className="block">
-        <span className="mb-1 block text-sm font-medium">Visibility</span>
-        <select className="rounded-md border px-3 py-2" value={visibility} onChange={(event) => setVisibility(event.target.value as typeof visibility)}>
-          <option value="private">Private</option>
-          <option value="team">Team</option>
-          <option value="public_link">Public link</option>
-        </select>
-      </label>
-      {visibility === "team" && (
+      <div className="space-y-4 rounded-lg border border-border bg-card p-5">
         <label className="block">
-          <span className="mb-1 block text-sm font-medium">Team ID</span>
-          <input className="w-full rounded-md border px-3 py-2" value={teamId} onChange={(event) => setTeamId(event.target.value)} />
+          <span className="mb-1.5 block text-sm font-medium text-foreground">Title</span>
+          <input
+            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+          />
         </label>
-      )}
-      <label className="block">
-        <span className="mb-1 block text-sm font-medium">Expiration</span>
-        <select className="rounded-md border px-3 py-2" value={ttl} onChange={(event) => setTtl(event.target.value as typeof ttl)}>
-          <option value="none">No expiration</option>
-          <option value="1h">1 hour</option>
-          <option value="24h">24 hours</option>
-          <option value="7d">7 days</option>
-          <option value="custom">Custom timestamp</option>
-        </select>
-      </label>
-      {ttl === "custom" && (
         <label className="block">
-          <span className="mb-1 block text-sm font-medium">Expires at</span>
-          <input className="w-full rounded-md border px-3 py-2" type="datetime-local" value={customExpiration} onChange={(event) => setCustomExpiration(event.target.value)} />
+          <span className="mb-1.5 block text-sm font-medium text-foreground">Description</span>
+          <textarea
+            rows={2}
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+          />
         </label>
-      )}
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-medium text-foreground">Visibility</span>
+            <select
+              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              value={visibility}
+              onChange={(event) => setVisibility(event.target.value as typeof visibility)}
+            >
+              <option value="private">Private</option>
+              <option value="team">Team</option>
+              <option value="public_link">Public link</option>
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-medium text-foreground">Expiration</span>
+            <select
+              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              value={ttl}
+              onChange={(event) => setTtl(event.target.value as typeof ttl)}
+            >
+              <option value="none">No expiration</option>
+              <option value="1h">1 hour</option>
+              <option value="24h">24 hours</option>
+              <option value="7d">7 days</option>
+              <option value="custom">Custom timestamp</option>
+            </select>
+          </label>
+        </div>
+
+        {visibility === "team" && (
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-medium text-foreground">Team ID</span>
+            <input
+              className="h-10 w-full rounded-md border border-input bg-background px-3 font-mono text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              value={teamId}
+              onChange={(event) => setTeamId(event.target.value)}
+            />
+          </label>
+        )}
+
+        {ttl === "custom" && (
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-medium text-foreground">Expires at</span>
+            <input
+              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              type="datetime-local"
+              value={customExpiration}
+              onChange={(event) => setCustomExpiration(event.target.value)}
+            />
+          </label>
+        )}
+      </div>
+
       <FileEditor files={files} onChange={setFiles} />
-      <button className="rounded-md bg-black px-4 py-2 text-white" disabled={pending} type="submit">
-        {pending ? "Creating..." : "Create snippet"}
-      </button>
-      {result && <p role="status">{result}</p>}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          disabled={pending}
+          type="submit"
+        >
+          {pending ? "Creating..." : "Create snippet"}
+        </button>
+        {result && (
+          <p
+            role="status"
+            className={`text-sm ${result.ok ? "text-foreground" : "text-destructive"}`}
+          >
+            {result.text}
+          </p>
+        )}
+      </div>
     </form>
   );
 }

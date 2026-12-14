@@ -79,6 +79,20 @@ alter table public.snippets enable row level security;
 alter table public.snippet_versions enable row level security;
 alter table public.snippet_files enable row level security;
 
+grant usage on schema public to authenticated;
+
+grant select, insert on table
+  public.teams,
+  public.snippets,
+  public.snippet_versions,
+  public.snippet_files
+to authenticated;
+
+grant select, insert, update on table
+  public.team_members,
+  public.team_invitations
+to authenticated;
+
 create or replace function public.is_team_member(team_id uuid)
 returns boolean
 language sql

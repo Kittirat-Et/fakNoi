@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const schema = readFileSync("supabase/schema.sql", "utf8");
@@ -26,5 +26,29 @@ describe("team RLS schema", () => {
   it("allows the team owner bootstrap member row during team creation", () => {
     expect(schema).toContain("or exists (");
     expect(schema).toContain("team.owner_id = auth.uid()");
+  });
+
+  it("grants authenticated table access in the schema and a forward migration", () => {
+    const migrationPath = "supabase/migrations/20261214000000_grant_authenticated_table_access.sql";
+    const normalizeSql = (sql: string) => sql.toLowerCase().replace(/\s+/g, " ").trim();
+    const schemaAccess = normalizeSql(schema);
+    const expectedTableGrants = [
+      "grant select, insert on table public.teams, public.snippets, public.snippet_versions, public.snippet_files to authenticated;",
+      "grant select, insert, update on table public.team_members, public.team_invitations to authenticated;",
+    ];
+
+    expect(schemaAccess).toContain("grant usage on schema public to authenticated;");
+    for (const grant of expectedTableGrants) {
+      expect(schemaAccess).toContain(grant);
+    }
+    expect(existsSync(migrationPath)).toBe(true);
+
+    if (existsSync(migrationPath)) {
+      const migration = normalizeSql(readFileSync(migrationPath, "utf8"));
+      expect(migration).toContain("grant usage on schema public to authenticated;");
+      for (const grant of expectedTableGrants) {
+        expect(migration).toContain(grant);
+      }
+    }
   });
 });

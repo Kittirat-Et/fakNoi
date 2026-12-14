@@ -51,4 +51,17 @@ describe("team RLS schema", () => {
       }
     }
   });
+
+  it("grants delete privileges for snippets, team_members, and team_invitations", () => {
+    const migrationPath = "supabase/migrations/20261214010000_grant_delete_privileges.sql";
+    const normalizeSql = (sql: string) => sql.toLowerCase().replace(/\s+/g, " ").trim();
+    const expectedDeleteGrant =
+      "grant delete on table public.snippets, public.team_members, public.team_invitations to authenticated;";
+
+    expect(normalizeSql(schema)).toContain(expectedDeleteGrant);
+    expect(existsSync(migrationPath)).toBe(true);
+    if (existsSync(migrationPath)) {
+      expect(normalizeSql(readFileSync(migrationPath, "utf8"))).toContain(expectedDeleteGrant);
+    }
+  });
 });

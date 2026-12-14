@@ -93,6 +93,12 @@ grant select, insert, update on table
   public.team_invitations
 to authenticated;
 
+grant delete on table
+  public.snippets,
+  public.team_members,
+  public.team_invitations
+to authenticated;
+
 create or replace function public.is_team_member(team_id uuid)
 returns boolean
 language sql

@@ -26,6 +26,7 @@ export async function createTeam(input: { name: string }): Promise<TeamActionRes
     return { ok: false, error: { code: "DATABASE_ERROR", message: "Could not create team" } };
   }
 
+  revalidatePath("/dashboard");
   revalidatePath("/teams");
   return {
     ok: true,
@@ -65,5 +66,32 @@ export async function updateTeamMemberRole(
     return { ok: false, error: { code: "FORBIDDEN", message: "Could not update team member" } };
   }
   revalidatePath(`/teams/${teamId}`);
+  revalidatePath("/teams");
+  return { ok: true, data: undefined };
+}
+
+export async function removeTeamMember(
+  teamId: string,
+  userId: string,
+): Promise<TeamActionResult<void>> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) {
+    return { ok: false, error: { code: "UNAUTHENTICATED", message: "Sign in required" } };
+  }
+  if (userId === auth.user.id) {
+    return { ok: false, error: { code: "FORBIDDEN", message: "Team owner cannot remove themselves" } };
+  }
+
+  const { error } = await supabase
+    .from("team_members")
+    .delete()
+    .eq("team_id", teamId)
+    .eq("user_id", userId);
+
+  if (error) {
+    return { ok: false, error: { code: "FORBIDDEN", message: "Could not remove team member" } };
+  }
+  revalidatePath("/teams");
   return { ok: true, data: undefined };
 }

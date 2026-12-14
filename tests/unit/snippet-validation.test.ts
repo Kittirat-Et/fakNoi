@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createSnippetSchema,
   createVersionSchema,
+  deleteSnippetSchema,
   passwordUnlockSchema,
 } from "../../src/lib/validation/snippet";
 
@@ -76,6 +77,15 @@ describe("snippet validation", () => {
     expect(passwordUnlockSchema.safeParse({
       slug: "public-one",
       password: "",
+    }).success).toBe(false);
+  });
+
+  it("validates delete snippet input", () => {
+    expect(deleteSnippetSchema.safeParse({
+      snippetId: "00000000-0000-4000-8000-000000000001",
+    }).success).toBe(true);
+    expect(deleteSnippetSchema.safeParse({
+      snippetId: "not-a-uuid",
     }).success).toBe(false);
   });
 });

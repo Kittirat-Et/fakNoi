@@ -1,47 +1,34 @@
 # Project Handoff Summary
 
-**Last Updated:** 2026-12-14 22:05
-**Current Phase:** UX/UI Polish & Developer Tool Elevation
-**Active Spec:** `specs/ux-ui-polish.md`
+**Last Updated:** 2026-12-14 22:24
+**Current Phase:** Team Usability, Back Navigation & Delete Snippet Action
+**Active Spec:** `specs/07-team-usability-and-delete.md`
 **TDD Stage:** Green / Refactored
 
 ## 1. Summary of Changes
-- **Design System & Typography:** Replaced starter neutral tokens in `app/globals.css` with high-contrast light/dark palette tokens (`#F3F5F8`/`#0F1218` paper, `#14181F`/`#E7EDF5` ink, `#FFFFFF`/`#171C24` card, `#D7DEE8`/`#2C3442` 1px borders, `#1B4DFF`/`#8EACFF` primary signal), wired `Geist` Sans + `Geist_Mono` fonts in `app/layout.tsx`, and added a pre-paint theme initialization script plus `prefers-reduced-motion` support.
-- **Navigation Shell, Skeletons & Empty States:** Added sticky responsive `AppHeader` (`src/components/shell/app-header.tsx`) with team switcher, persistent `New snippet` CTA, theme toggle (`localStorage.theme` + `.dark` class), and collapsible mobile menu. Added `SnippetListSkeleton` and `CodeViewerSkeleton` (`src/components/shell/skeletons.tsx`) wired to Next.js `loading.tsx` routes, and `SnippetList` (`src/components/snippets/snippet-list.tsx`) with divided rows and a `No snippets yet` empty state.
-- **Snippet Viewer (`/[slug]`):**
-  - Preserved Server Component rendering for `SnippetViewer` and `FileViewer` with server-side Shiki dual-theme highlighting (`github-light` / `github-dark`, zero client highlighter bundle).
-  - Added `FileTabs` (`src/components/snippets/file-tabs.tsx`) with a tab bar for 2–4 files and a collapsible `Show files` / `Hide files` selector for >4 files without unmounting server-rendered panels.
-  - Added `FileHeader` (`src/components/snippets/file-header.tsx`) displaying filename, language badge, singular/plural line count, `CopyButton` with 2-second `Copied!` check feedback (and `Copy failed` fallback), and `DownloadButton`.
-  - Added `SnippetToolbar` (`src/components/snippets/snippet-toolbar.tsx`) with `Private`/`Team`/`Public link` status pill, relative expiration countdown (`No expiration`, `Expired`, `Expires in Xd/Xh/Xm`), `VersionSwitcher` with UTC timestamps and commit notes, and prominent `ZipDownloadButton`.
-  - Enforced server-side expiration gating in `app/(protected)/snippets/[slug]/page.tsx` so expired snippets render the 410 screen without querying version or file contents.
-- **Password Gate & Error Screens:** Redesigned `PasswordUnlock` (`src/components/share/password-unlock.tsx`) as a centered card with show/hide password toggle, `Enter` submit handling, inline empty-password validation (`Enter a password`), and server error alerts. Updated `PublicSnippet` (`src/components/share/public-snippet.tsx`) to reuse the toolbar, tabs, file headers, and status screens while preserving all server-action gatekeeping. Added `NotFoundScreen` (`app/not-found.tsx`, `src/components/status/not-found-screen.tsx`) and `ExpiredScreen` (`src/components/status/expired-screen.tsx`).
+- **Delete Snippet Action & UI:**
+  - Added `deleteSnippetSchema` (`src/lib/validation/snippet.ts`) and `deleteSnippet` (`src/app/actions/snippets.ts`) with authentication, snippet/team owner authorization, cascade deletion, and path revalidation.
+  - Added `grant delete on table public.snippets, public.team_members, public.team_invitations to authenticated;` in `supabase/schema.sql` and `supabase/migrations/20261214010000_grant_delete_privileges.sql`.
+  - Added `DeleteSnippetButton` (`src/components/snippets/delete-snippet-button.tsx`) with inline two-step confirmation (`Delete` -> `Confirm delete` / `Cancel`) integrated into `SnippetToolbar` and `app/(protected)/snippets/[slug]/page.tsx` when `canDelete` is true.
+- **Easy Team Workflows:**
+  - Replaced the raw `Team ID` UUID text field in `SnippetEditor` (`src/components/snippets/snippet-editor.tsx`) with a `Team` dropdown populated from the user's `owner`/`editor` teams (`app/(protected)/snippets/new/page.tsx`), supporting `?team=<slug>` pre-selection and redirecting to the new snippet on creation.
+  - Updated `app/(protected)/teams/new/page.tsx` to redirect straight to `/teams/[slug]` after team creation.
+  - Added `removeTeamMember` (`src/app/actions/teams.ts`), `inviteTeamMember` one-time `inviteToken` output, `acceptInvitationById`, and `revokeTeamInvitation` (`src/app/actions/invitations.ts`).
+  - Built `TeamManagement` (`src/components/teams/team-management.tsx`) on `/teams/[slug]` with member role updates, member removal, owner invitation form with copyable `/teams/invite?token=...` links, and pending invitation revocation.
+  - Added `/teams/invite` (`app/(protected)/teams/invite/page.tsx`, `src/components/teams/invite-accept-card.tsx`) and dashboard `PendingInvitations` + quick `Teams` workspace links (`app/(protected)/dashboard/page.tsx`, `src/components/teams/pending-invitations.tsx`).
+- **Back Navigation & UX/UI Polish:**
+  - Added `BackButton` (`src/components/shell/back-button.tsx`) across snippet, team, and sign-in routes, alongside the full graphite/signal design system from `specs/ux-ui-polish.md`.
 
 ## 2. Test Suite & Verification Status
-- **Unit / Integration Tests (`vitest`):** 16/16 files passed, 77/77 tests passed (`npm run test`), including 21 UX/UI component & interaction tests in `tests/unit/ux-polish.test.tsx`.
-- **Typecheck (`tsc --noEmit`):** Passed (`npm run typecheck`) with 0 errors.
-- **Lint (`eslint`):** Passed (`npm run lint`) with 0 errors.
-- **Production Build (`next build`):** Passed (`npm run build`) with Cache Components and Partial Prefetching enabled.
-- **E2E Tests (`playwright`):** Not re-run in this session (last recorded 2/2 passed).
+- **Unit / Integration Tests (`vitest`):** 17/17 files passed, 91/91 tests passed (`npm run test`), covering `tests/unit/team-and-delete.test.tsx` (9 tests), `tests/unit/ux-polish.test.tsx` (23 tests), `tests/unit/snippet-validation.test.ts` (7 tests), and `tests/integration/team-rls.test.ts` (5 tests).
+- **Typecheck (`tsc --noEmit`):** Passed (`npm run typecheck`).
+- **Lint (`eslint`):** Passed (`npm run lint`).
+- **Production Build (`next build`):** Passed (`npm run build`).
 - **Next Failing Test:** None.
 
-## 3. Modified & Created Files
-- `specs/ux-ui-polish.md` — UI/UX enhancement specification and Given-When-Then acceptance criteria.
-- `app/globals.css`, `app/layout.tsx`, `app/page.tsx`, `app/not-found.tsx`, `app/auth/sign-in/page.tsx`
-- `app/(protected)/layout.tsx`, `app/(protected)/dashboard/page.tsx`, `app/(protected)/dashboard/loading.tsx`
-- `app/(protected)/snippets/[slug]/page.tsx`, `app/(protected)/snippets/[slug]/loading.tsx`, `app/(protected)/snippets/[slug]/edit/page.tsx`, `app/(protected)/snippets/new/page.tsx`
-- `app/(protected)/teams/[slug]/page.tsx`, `app/(protected)/teams/[slug]/loading.tsx`, `app/(protected)/teams/new/page.tsx`
-- `src/components/shell/app-header.tsx`, `src/components/shell/skeletons.tsx`
-- `src/components/status/not-found-screen.tsx`, `src/components/status/expired-screen.tsx`
-- `src/components/snippets/copy-button.tsx`, `src/components/snippets/download-button.tsx`, `src/components/snippets/file-header.tsx`, `src/components/snippets/file-tabs.tsx`, `src/components/snippets/file-viewer.tsx`, `src/components/snippets/snippet-toolbar.tsx`, `src/components/snippets/snippet-viewer.tsx`, `src/components/snippets/version-switcher.tsx`, `src/components/snippets/zip-download-button.tsx`, `src/components/snippets/snippet-list.tsx`, `src/components/snippets/snippet-editor.tsx`, `src/components/snippets/file-editor.tsx`
-- `src/components/share/password-unlock.tsx`, `src/components/share/public-snippet.tsx`
-- `tests/setup.ts`, `tests/unit/ux-polish.test.tsx`
+## 3. Environment & Database Updates
+- **Database / RLS changes:** Added `supabase/migrations/20261214010000_grant_delete_privileges.sql` and updated `supabase/schema.sql` with `DELETE` grants for `authenticated` on `snippets`, `team_members`, and `team_invitations`. Apply `supabase/migrations/20261214000000_grant_authenticated_table_access.sql` and `supabase/migrations/20261214010000_grant_delete_privileges.sql` (or updated `supabase/schema.sql`) to the hosted Supabase database.
 
-## 4. Environment & Database Updates
-- **New `.env` variables:** None.
-- **Database / RLS changes:** None; all existing RLS policies, rate limits, and server actions (`src/app/actions/share.ts`, `src/app/actions/snippets.ts`) remain unchanged.
-
-## 5. Known Issues & Remaining Polish Items
-- `app/(protected)/snippets/[slug]/edit/page.tsx` remains a placeholder for editing/creating new snippet versions in-app (existing creation flow works via `/snippets/new`).
-- Team page (`app/(protected)/teams/[slug]/page.tsx`) displays team snippets; team member management and invitation UI can be layered in next.
-- Sign-out button in `AppHeader` was deferred as a non-goal in `specs/ux-ui-polish.md`.
-- Live Supabase Auth, multi-role RLS, and Playwright visual/E2E verification against the deployed environment remain pending.
+## 4. Next Recommended Steps
+1. Apply the latest `supabase/schema.sql` / migrations (`20261214000000` and `20261214010000`) to the hosted Supabase project.
+2. Push and redeploy to Vercel when ready, then verify team creation, invitations, snippet deletion, and RLS checks against the live deployment.

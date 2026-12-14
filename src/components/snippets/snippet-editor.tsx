@@ -1,15 +1,36 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { createSnippet } from "../../app/actions/snippets";
 import { FileEditor } from "./file-editor";
 import { ttlExpiration } from "../../lib/lifecycle/cleanup";
 
-export function SnippetEditor() {
+export interface EditorTeamOption {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+export function SnippetEditor({
+  teams = [],
+  initialTeamSlug,
+}: {
+  teams?: EditorTeamOption[];
+  initialTeamSlug?: string;
+}) {
+  const router = useRouter();
+  const matchedTeam = initialTeamSlug
+    ? teams.find((team) => team.slug === initialTeamSlug)
+    : undefined;
+
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [visibility, setVisibility] = useState<"private" | "team" | "public_link">("private");
-  const [teamId, setTeamId] = useState("");
+  const [visibility, setVisibility] = useState<"private" | "team" | "public_link">(
+    matchedTeam ? "team" : "private",
+  );
+  const [teamId, setTeamId] = useState(matchedTeam?.id ?? teams[0]?.id ?? "");
   const [ttl, setTtl] = useState<"none" | "1h" | "24h" | "7d" | "custom">("none");
   const [customExpiration, setCustomExpiration] = useState("");
   const [files, setFiles] = useState([{ filename: "index.txt", content: "" }]);
@@ -25,7 +46,7 @@ export function SnippetEditor() {
           const response = await createSnippet({
             title,
             description,
-            teamId: teamId || null,
+            teamId: visibility === "team" ? teamId || null : null,
             visibility,
             expiresAt: ttl === "custom"
               ? customExpiration
@@ -36,10 +57,13 @@ export function SnippetEditor() {
                 : ttlExpiration(ttl, new Date())?.toISOString() ?? null,
             files,
           });
-          setResult({
-            ok: response.ok,
-            text: response.ok ? "Snippet created" : response.error.message,
-          });
+          if (response.ok) {
+            setResult({ ok: true, text: "Snippet created" });
+            router.push(`/snippets/${response.data.slug}`);
+            router.refresh();
+          } else {
+            setResult({ ok: false, text: response.error.message });
+          }
         });
       }}
     >
@@ -68,7 +92,13 @@ export function SnippetEditor() {
             <select
               className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
               value={visibility}
-              onChange={(event) => setVisibility(event.target.value as typeof visibility)}
+              onChange={(event) => {
+                const nextVisibility = event.target.value as typeof visibility;
+                setVisibility(nextVisibility);
+                if (nextVisibility === "team" && !teamId && teams[0]) {
+                  setTeamId(teams[0].id);
+                }
+              }}
             >
               <option value="private">Private</option>
               <option value="team">Team</option>
@@ -93,14 +123,37 @@ export function SnippetEditor() {
         </div>
 
         {visibility === "team" && (
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-medium text-foreground">Team ID</span>
-            <input
-              className="h-10 w-full rounded-md border border-input bg-background px-3 font-mono text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-              value={teamId}
-              onChange={(event) => setTeamId(event.target.value)}
-            />
-          </label>
+          <div>
+            {teams.length > 0 ? (
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-medium text-foreground">Team</span>
+                <select
+                  aria-label="Team"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  value={teamId}
+                  onChange={(event) => setTeamId(event.target.value)}
+                >
+                  {teams.map((team) => (
+                    <option key={team.id} value={team.id}>
+                      {team.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-2.5 text-sm">
+                <span className="text-muted-foreground">
+                  You need a team with editor or owner access to share team snippets.
+                </span>
+                <Link
+                  href="/teams/new"
+                  className="font-medium text-primary hover:underline"
+                >
+                  Create a team
+                </Link>
+              </div>
+            )}
+          </div>
         )}
 
         {ttl === "custom" && (

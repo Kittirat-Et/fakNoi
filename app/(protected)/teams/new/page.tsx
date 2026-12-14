@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { createTeam } from "../../../../src/app/actions/teams";
 import { BackButton } from "../../../../src/components/shell/back-button";
 
 export default function NewTeamPage() {
+  const router = useRouter();
   const [name, setName] = useState("");
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
@@ -24,10 +26,13 @@ export default function NewTeamPage() {
             event.preventDefault();
             startTransition(async () => {
               const response = await createTeam({ name });
-              setResult({
-                ok: response.ok,
-                text: response.ok ? "Team created" : response.error.message,
-              });
+              if (response.ok) {
+                setResult({ ok: true, text: "Team created" });
+                router.push(`/teams/${response.data.slug}`);
+                router.refresh();
+              } else {
+                setResult({ ok: false, text: response.error.message });
+              }
             });
           }}
           className="mt-5 space-y-4"

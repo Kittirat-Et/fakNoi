@@ -2,6 +2,7 @@
 
 import { Clock, Globe, Lock, Users } from "lucide-react";
 import type { Visibility } from "../../types/database";
+import { DeleteSnippetButton } from "./delete-snippet-button";
 import { VersionSwitcher, type VersionOption } from "./version-switcher";
 import { ZipDownloadButton } from "./zip-download-button";
 
@@ -35,6 +36,9 @@ export function SnippetToolbar({
   title,
   description,
   slug,
+  snippetId,
+  canDelete = false,
+  deleteRedirectTo = "/dashboard",
   visibility,
   expiresAt,
   now,
@@ -45,6 +49,9 @@ export function SnippetToolbar({
   title: string;
   description?: string | null;
   slug: string;
+  snippetId?: string;
+  canDelete?: boolean;
+  deleteRedirectTo?: string;
   visibility: Visibility;
   expiresAt: string | null;
   now?: string;
@@ -91,6 +98,12 @@ export function SnippetToolbar({
             versionNumber={selectedVersion}
             files={files}
           />
+          {canDelete && snippetId && (
+            <DeleteSnippetButton
+              snippetId={snippetId}
+              redirectTo={deleteRedirectTo}
+            />
+          )}
         </div>
       </div>
     </header>

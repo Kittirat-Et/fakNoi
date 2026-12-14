@@ -8,6 +8,9 @@ export function SnippetViewer({
   title,
   description,
   slug,
+  snippetId,
+  canDelete = false,
+  deleteRedirectTo = "/dashboard",
   visibility = "private",
   expiresAt = null,
   now,
@@ -18,6 +21,9 @@ export function SnippetViewer({
   title: string;
   description?: string | null;
   slug: string;
+  snippetId?: string;
+  canDelete?: boolean;
+  deleteRedirectTo?: string;
   visibility?: Visibility;
   expiresAt?: string | null;
   now?: string;
@@ -31,6 +37,9 @@ export function SnippetViewer({
         title={title}
         description={description}
         slug={slug}
+        snippetId={snippetId}
+        canDelete={canDelete}
+        deleteRedirectTo={deleteRedirectTo}
         visibility={visibility}
         expiresAt={expiresAt}
         now={now}

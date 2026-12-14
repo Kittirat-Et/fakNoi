@@ -2,7 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "../../lib/supabase/server";
-import { createSnippetSchema, createVersionSchema } from "../../lib/validation/snippet";
+import {
+  createSnippetSchema,
+  createVersionSchema,
+  deleteSnippetSchema,
+} from "../../lib/validation/snippet";
 import { detectLanguage } from "../../lib/snippets/language";
 import { hashPassword } from "../../lib/share/password";
 import type { Snippet, SnippetVersion } from "../../types/database";
@@ -122,4 +126,70 @@ export async function createSnippetVersion(input: unknown): Promise<ActionResult
       createdAt: version.created_at,
     },
   };
+}
+
+export async function deleteSnippet(
+  input: unknown,
+): Promise<ActionResult<{ id: string; slug: string }>> {
+  const parsed = deleteSnippetSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: { code: "VALIDATION_ERROR", message: "Invalid snippet ID" } };
+  }
+
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) {
+    return { ok: false, error: { code: "UNAUTHENTICATED", message: "Sign in required" } };
+  }
+
+  const { data: snippet } = await supabase
+    .from("snippets")
+    .select("id, slug, owner_id, team_id, visibility")
+    .eq("id", parsed.data.snippetId)
+    .single();
+
+  if (!snippet) {
+    return {
+      ok: false,
+      error: { code: "FORBIDDEN", message: "Snippet not found or permission denied" },
+    };
+  }
+
+  let canDelete = snippet.owner_id === auth.user.id;
+  if (!canDelete && snippet.visibility === "team" && snippet.team_id) {
+    const { data: membership } = await supabase
+      .from("team_members")
+      .select("role")
+      .eq("team_id", snippet.team_id)
+      .eq("user_id", auth.user.id)
+      .single();
+    canDelete = membership?.role === "owner";
+  }
+
+  if (!canDelete) {
+    return {
+      ok: false,
+      error: {
+        code: "FORBIDDEN",
+        message: "Only the snippet owner or team owner can delete this snippet",
+      },
+    };
+  }
+
+  const { data: deleted, error } = await supabase
+    .from("snippets")
+    .delete()
+    .eq("id", snippet.id)
+    .select("id")
+    .single();
+
+  if (error || !deleted) {
+    return { ok: false, error: { code: "DATABASE_ERROR", message: "Could not delete snippet" } };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/dashboard");
+  revalidatePath("/teams");
+
+  return { ok: true, data: { id: snippet.id, slug: snippet.slug } };
 }

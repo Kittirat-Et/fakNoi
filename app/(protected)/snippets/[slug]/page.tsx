@@ -1,6 +1,7 @@
 import { createClient } from "../../../../src/lib/supabase/server";
 import { isExpired } from "../../../../src/lib/lifecycle/cleanup";
 import { SnippetViewer } from "../../../../src/components/snippets/snippet-viewer";
+import { BackButton } from "../../../../src/components/shell/back-button";
 import { ExpiredScreen } from "../../../../src/components/status/expired-screen";
 import { NotFoundScreen } from "../../../../src/components/status/not-found-screen";
 import type { Visibility } from "../../../../src/types/database";
@@ -60,6 +61,9 @@ export default async function SnippetPage({
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+      <div className="mb-4">
+        <BackButton fallbackHref="/dashboard" />
+      </div>
       <SnippetViewer
         title={snippet.title}
         description={snippet.description}

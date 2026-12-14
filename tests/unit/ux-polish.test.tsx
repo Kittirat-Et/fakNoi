@@ -9,17 +9,19 @@ import { SnippetList } from "../../src/components/snippets/snippet-list";
 import { PublicSnippet } from "../../src/components/share/public-snippet";
 import { SnippetListSkeleton, CodeViewerSkeleton } from "../../src/components/shell/skeletons";
 import { AppHeader } from "../../src/components/shell/app-header";
+import { BackButton } from "../../src/components/shell/back-button";
 import { NotFoundScreen } from "../../src/components/status/not-found-screen";
 import { ExpiredScreen } from "../../src/components/status/expired-screen";
 
-const { push, unlockPublicSnippet, getPublicSnippetMetadata } = vi.hoisted(() => ({
+const { push, back, unlockPublicSnippet, getPublicSnippetMetadata } = vi.hoisted(() => ({
   push: vi.fn(),
+  back: vi.fn(),
   unlockPublicSnippet: vi.fn(),
   getPublicSnippetMetadata: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push, back }),
   usePathname: () => "/dashboard",
 }));
 
@@ -350,5 +352,28 @@ describe("additional UX interactions and edge cases", () => {
     expect(await screen.findByRole("button", { name: "Download ZIP" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "a.ts" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "b.ts" })).toBeInTheDocument();
+  });
+});
+
+describe("back button", () => {
+  beforeEach(() => {
+    push.mockReset();
+    back.mockReset();
+  });
+
+  it("navigates back when browser history has a previous entry", () => {
+    Object.defineProperty(window.history, "length", { value: 2, configurable: true });
+    render(<BackButton fallbackHref="/dashboard" />);
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("navigates to fallbackHref when there is no prior history entry", () => {
+    Object.defineProperty(window.history, "length", { value: 1, configurable: true });
+    render(<BackButton fallbackHref="/dashboard" />);
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(push).toHaveBeenCalledWith("/dashboard");
+    expect(back).not.toHaveBeenCalled();
   });
 });

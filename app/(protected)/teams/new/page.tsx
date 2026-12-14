@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { createTeam } from "../../../../src/app/actions/teams";
+import { BackButton } from "../../../../src/components/shell/back-button";
 
 export default function NewTeamPage() {
   const [name, setName] = useState("");
@@ -10,6 +11,9 @@ export default function NewTeamPage() {
 
   return (
     <main className="mx-auto w-full max-w-md px-4 py-12 sm:px-6">
+      <div className="mb-4">
+        <BackButton fallbackHref="/dashboard" />
+      </div>
       <section className="rounded-lg border border-border bg-card p-6 sm:p-8">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">Create team</h1>
         <p className="mt-1 text-sm text-muted-foreground">

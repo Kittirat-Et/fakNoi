@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "../../../../src/lib/supabase/server";
 import { SnippetList } from "../../../../src/components/snippets/snippet-list";
+import { BackButton } from "../../../../src/components/shell/back-button";
 import { NotFoundScreen } from "../../../../src/components/status/not-found-screen";
 
 export default async function TeamPage({
@@ -29,6 +30,9 @@ export default async function TeamPage({
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+      <div className="mb-4">
+        <BackButton fallbackHref="/dashboard" />
+      </div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">

@@ -3,13 +3,17 @@
 import { useState } from "react";
 import { Code2 } from "lucide-react";
 import { createClient } from "../../../src/lib/supabase/client";
+import { BackButton } from "../../../src/components/shell/back-button";
 
 export default function SignInPage() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md items-center justify-center px-4 py-12">
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-12">
+      <div className="mb-4">
+        <BackButton fallbackHref="/" />
+      </div>
       <section className="w-full rounded-lg border border-border bg-card p-6 sm:p-8">
         <div className="mb-6 flex items-center gap-2.5">
           <Code2 className="h-5 w-5 text-primary" aria-hidden="true" />

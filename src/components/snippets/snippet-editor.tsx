@@ -18,7 +18,7 @@ export function SnippetEditor() {
 
   return (
     <form
-      className="space-y-6"
+      className="space-y-8"
       onSubmit={(event) => {
         event.preventDefault();
         startTransition(async () => {

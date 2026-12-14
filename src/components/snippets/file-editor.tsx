@@ -15,7 +15,13 @@ export function FileEditor({
   onChange: (files: EditableFile[]) => void;
 }) {
   return (
-    <div className="space-y-4">
+    <section className="space-y-4">
+      <div>
+        <h2 className="text-lg font-semibold">Files</h2>
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">
+          Add one or more text files to this snippet.
+        </p>
+      </div>
       {files.map((file, index) => (
         <fieldset
           className="overflow-hidden rounded-lg border border-border bg-card"
@@ -72,6 +78,6 @@ export function FileEditor({
         <Plus className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
         <span>Add file</span>
       </button>
-    </div>
+    </section>
   );
 }

@@ -13,10 +13,10 @@ export function VersionSwitcher({
 }) {
   const router = useRouter();
   return (
-    <label className="flex items-center gap-2 text-sm">
-      <span>Version</span>
+    <label className="flex items-center gap-2 text-sm text-muted-foreground">
+      <span className="font-medium">Version</span>
       <select
-        className="rounded-md border px-2 py-1"
+        className="rounded-lg border border-input bg-card px-3 py-2 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
         value={selectedVersion}
         onChange={(event) => router.push(`/snippets/${slug}?version=${event.target.value}`)}
       >

@@ -80,6 +80,13 @@ alter table public.snippet_versions enable row level security;
 alter table public.snippet_files enable row level security;
 
 grant usage on schema public to authenticated;
+grant usage on schema public to anon;
+
+grant select on table
+  public.snippets,
+  public.snippet_versions,
+  public.snippet_files
+to anon, authenticated;
 
 grant select, insert on table
   public.teams,
@@ -380,52 +387,50 @@ create policy "team_invitations_delete_owner"
 on public.team_invitations for delete
 using (public.is_team_owner(team_id));
 
-create policy "snippets_select_private_owner"
+revoke all on table public.teams from anon, authenticated;
+revoke all on table public.team_members from anon, authenticated;
+revoke all on table public.team_invitations from anon, authenticated;
+
+revoke execute on function public.create_team(text, text) from anon, authenticated;
+revoke execute on function public.is_team_member(uuid) from anon, authenticated;
+revoke execute on function public.is_team_owner(uuid) from anon, authenticated;
+revoke execute on function public.is_team_editor(uuid) from anon, authenticated;
+
+create policy "snippets_select_public_active"
 on public.snippets for select
 using (
-  (visibility = 'private' and owner_id = auth.uid())
-  or (visibility = 'team' and public.is_team_member(team_id))
+  visibility = 'public_link'
+  and (expires_at is null or expires_at > now())
 );
 
 create policy "snippets_insert_authorized"
 on public.snippets for insert
 with check (
   owner_id = auth.uid()
-  and (
-    visibility <> 'team'
-    or public.is_team_editor(team_id)
-  )
 );
 
 create policy "snippets_update_authorized"
 on public.snippets for update
 using (
-  (visibility = 'private' and owner_id = auth.uid())
-  or (visibility = 'team' and public.is_team_editor(team_id))
+  owner_id = auth.uid()
 )
 with check (
-  (visibility = 'private' and owner_id = auth.uid())
-  or (visibility = 'team' and public.is_team_editor(team_id))
+  owner_id = auth.uid()
 );
 
 create policy "snippets_delete_owner"
 on public.snippets for delete
-using (
-  owner_id = auth.uid()
-  or (visibility = 'team' and public.is_team_owner(team_id))
-);
+using (owner_id = auth.uid());
 
-create policy "snippet_versions_select_authorized"
+create policy "snippet_versions_select_public_active"
 on public.snippet_versions for select
 using (
   exists (
     select 1
     from public.snippets snippet
     where snippet.id = snippet_versions.snippet_id
-      and (
-        (snippet.visibility = 'private' and snippet.owner_id = auth.uid())
-        or (snippet.visibility = 'team' and public.is_team_member(snippet.team_id))
-      )
+      and snippet.visibility = 'public_link'
+      and (snippet.expires_at is null or snippet.expires_at > now())
   )
 );
 
@@ -437,14 +442,11 @@ with check (
     select 1
     from public.snippets snippet
     where snippet.id = snippet_versions.snippet_id
-      and (
-        (snippet.visibility = 'private' and snippet.owner_id = auth.uid())
-        or (snippet.visibility = 'team' and public.is_team_editor(snippet.team_id))
-      )
+      and snippet.owner_id = auth.uid()
   )
 );
 
-create policy "snippet_files_select_authorized"
+create policy "snippet_files_select_public_active"
 on public.snippet_files for select
 using (
   exists (
@@ -452,10 +454,8 @@ using (
     from public.snippet_versions version
     join public.snippets snippet on snippet.id = version.snippet_id
     where version.id = snippet_files.version_id
-      and (
-        (snippet.visibility = 'private' and snippet.owner_id = auth.uid())
-        or (snippet.visibility = 'team' and public.is_team_member(snippet.team_id))
-      )
+      and snippet.visibility = 'public_link'
+      and (snippet.expires_at is null or snippet.expires_at > now())
   )
 );
 
@@ -467,9 +467,6 @@ with check (
     from public.snippet_versions version
     join public.snippets snippet on snippet.id = version.snippet_id
     where version.id = snippet_files.version_id
-      and (
-        (snippet.visibility = 'private' and snippet.owner_id = auth.uid())
-        or (snippet.visibility = 'team' and public.is_team_editor(snippet.team_id))
-      )
+      and snippet.owner_id = auth.uid()
   )
 );

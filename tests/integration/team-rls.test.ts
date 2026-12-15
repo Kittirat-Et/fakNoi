@@ -4,6 +4,13 @@ import { describe, expect, it } from "vitest";
 const schema = readFileSync("supabase/schema.sql", "utf8");
 
 describe("team RLS schema", () => {
+  it("locks legacy team tables out of client roles", () => {
+    const schema = readFileSync("supabase/schema.sql", "utf8").toLowerCase();
+    expect(schema).toContain("revoke all on table public.teams from anon, authenticated;");
+    expect(schema).toContain("revoke all on table public.team_members from anon, authenticated;");
+    expect(schema).toContain("revoke all on table public.team_invitations from anon, authenticated;");
+  });
+
   it("enables RLS on every collaborative table", () => {
     for (const table of [
       "teams",

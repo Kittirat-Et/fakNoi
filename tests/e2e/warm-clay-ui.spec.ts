@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-test("landing and sign-in remain usable at mobile width", async ({ page }) => {
+test("public code and sign-in remain usable at mobile width", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Store, version, and share code safely." })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Public code" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "New code" })).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
   ).toBe(true);

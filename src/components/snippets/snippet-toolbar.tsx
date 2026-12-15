@@ -29,7 +29,6 @@ export function SnippetToolbar({
   snippetId,
   canDelete = false,
   deleteRedirectTo = "/dashboard",
-  visibility: _visibility,
   expiresAt,
   now,
   selectedVersion,

@@ -25,7 +25,7 @@ export function FileTabs({
       {useTabBar && (
         <div
           role="tablist"
-          aria-label="Snippet files"
+          aria-label="Code files"
           className="flex items-center gap-1 overflow-x-auto border-b border-border"
         >
           {files.map((file, index) => {

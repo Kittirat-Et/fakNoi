@@ -13,7 +13,7 @@ export function NotFoundScreen() {
           Page not found
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          The page or snippet you requested could not be found or is no longer accessible.
+          The page or code you requested could not be found or is no longer accessible.
         </p>
         <Link
           href="/dashboard"

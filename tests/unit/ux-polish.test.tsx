@@ -147,7 +147,7 @@ describe("dashboard states", () => {
         <CodeViewerSkeleton />
       </>,
     );
-    expect(screen.getByRole("status", { name: "Loading snippets" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Loading code list" })).toBeInTheDocument();
     expect(screen.getByRole("status", { name: "Loading code" })).toBeInTheDocument();
   });
 });

@@ -18,7 +18,7 @@ export type ActionResult<T> =
 export async function createSnippet(input: unknown): Promise<ActionResult<Snippet>> {
   const parsed = createSnippetSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: { code: "VALIDATION_ERROR", message: "Invalid snippet input" } };
+    return { ok: false, error: { code: "VALIDATION_ERROR", message: "Invalid code input" } };
   }
 
   const supabase = await createClient();
@@ -57,7 +57,7 @@ export async function createSnippet(input: unknown): Promise<ActionResult<Snippe
   });
 
   if (error || !data) {
-    return { ok: false, error: { code: "DATABASE_ERROR", message: "Could not create snippet" } };
+    return { ok: false, error: { code: "DATABASE_ERROR", message: "Could not create code" } };
   }
 
   const { data: snippet } = await supabase
@@ -68,7 +68,7 @@ export async function createSnippet(input: unknown): Promise<ActionResult<Snippe
 
   revalidatePath("/");
   if (!snippet) {
-    return { ok: false, error: { code: "DATABASE_ERROR", message: "Could not load created snippet" } };
+    return { ok: false, error: { code: "DATABASE_ERROR", message: "Could not load created code" } };
   }
 
   return {
@@ -143,7 +143,7 @@ export async function deleteSnippet(
 ): Promise<ActionResult<{ id: string; slug: string }>> {
   const parsed = deleteSnippetSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: { code: "VALIDATION_ERROR", message: "Invalid snippet ID" } };
+    return { ok: false, error: { code: "VALIDATION_ERROR", message: "Invalid code ID" } };
   }
 
   const supabase = await createClient();
@@ -161,7 +161,7 @@ export async function deleteSnippet(
   if (!snippet) {
     return {
       ok: false,
-      error: { code: "FORBIDDEN", message: "Snippet not found or permission denied" },
+      error: { code: "FORBIDDEN", message: "Code not found or permission denied" },
     };
   }
 

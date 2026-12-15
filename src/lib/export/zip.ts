@@ -6,7 +6,7 @@ export function buildSafeZipName(title: string, versionNumber: number): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
-    .slice(0, 80) || "snippet";
+    .slice(0, 80) || "code";
   return `${base}-v${versionNumber}.zip`;
 }
 

@@ -2,10 +2,10 @@ export function SnippetListSkeleton() {
   return (
     <div
       role="status"
-      aria-label="Loading snippets"
+      aria-label="Loading code list"
       className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card"
     >
-      <span className="sr-only">Loading snippets</span>
+      <span className="sr-only">Loading code list</span>
       {[0, 1, 2, 3].map((row) => (
         <div key={row} className="flex items-center justify-between gap-4 px-4 py-4">
           <div className="min-w-0 flex-1 space-y-2">

@@ -19,7 +19,7 @@ export function FileEditor({
       <div>
         <h2 className="text-lg font-semibold">Files</h2>
         <p className="mt-1 text-sm leading-6 text-muted-foreground">
-          Add one or more text files to this snippet.
+          Add one or more text files to this code.
         </p>
       </div>
       {files.map((file, index) => (

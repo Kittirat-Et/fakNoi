@@ -13,7 +13,7 @@ export function ExpiredScreen() {
           This link has expired
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          This snippet passed its expiration window and its contents are no longer available.
+          This code passed its expiration window and its contents are no longer available.
         </p>
         <Link
           href="/dashboard"

@@ -8,6 +8,7 @@ import {
   deleteSnippetSchema,
 } from "../../lib/validation/snippet";
 import { detectLanguage } from "../../lib/snippets/language";
+import { consumeRateLimit } from "../../lib/security/rate-limit";
 import type { Snippet, SnippetVersion } from "../../types/database";
 
 export type ActionResult<T> =
@@ -21,9 +22,23 @@ export async function createSnippet(input: unknown): Promise<ActionResult<Snippe
   }
 
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  let { data: auth } = await supabase.auth.getUser();
   if (!auth.user) {
-    return { ok: false, error: { code: "UNAUTHENTICATED", message: "Sign in required" } };
+    const { data: anonymous, error: anonymousError } = await supabase.auth.signInAnonymously();
+    if (anonymousError || !anonymous.user) {
+      return {
+        ok: false,
+        error: { code: "DATABASE_ERROR", message: "Could not create anonymous session" },
+      };
+    }
+    auth = { user: anonymous.user };
+  }
+
+  if (!consumeRateLimit(`create:${auth.user.id}`, 10, 60_000)) {
+    return {
+      ok: false,
+      error: { code: "DATABASE_ERROR", message: "Too many code creation requests" },
+    };
   }
 
   const { data, error } = await supabase.rpc("create_snippet", {

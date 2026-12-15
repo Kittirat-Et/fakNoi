@@ -8,6 +8,39 @@ import { BackButton } from "../../../src/components/shell/back-button";
 export default function SignInPage() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const supabase = createClient();
+
+  async function startGitHubSignIn() {
+    const { data } = await supabase.auth.getUser();
+    if (data.user?.is_anonymous) {
+      const { error } = await supabase.auth.linkIdentity({
+        provider: "github",
+        options: { redirectTo: `${location.origin}/auth/callback` },
+      });
+      setMessage(error ? "Could not link GitHub account" : "Continue to GitHub to link your account");
+      return;
+    }
+
+    await supabase.auth.signInWithOAuth({
+      provider: "github",
+      options: { redirectTo: `${location.origin}/auth/callback` },
+    });
+  }
+
+  async function startEmailSignIn() {
+    const { data } = await supabase.auth.getUser();
+    if (data.user?.is_anonymous) {
+      const { error } = await supabase.auth.updateUser({ email });
+      setMessage(error ? "Could not link email account" : "Check your email to confirm the account");
+      return;
+    }
+
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: `${location.origin}/auth/callback` },
+    });
+    setMessage(error ? "Could not send sign-in link" : "Check your email");
+  }
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-12">
@@ -23,12 +56,7 @@ export default function SignInPage() {
         <button
           type="button"
           className="mb-5 inline-flex h-10 w-full items-center justify-center rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-          onClick={async () => {
-            await createClient().auth.signInWithOAuth({
-              provider: "github",
-              options: { redirectTo: `${location.origin}/auth/callback` },
-            });
-          }}
+          onClick={startGitHubSignIn}
         >
           Continue with GitHub
         </button>
@@ -45,12 +73,7 @@ export default function SignInPage() {
         <form
           onSubmit={async (event) => {
             event.preventDefault();
-            const supabase = createClient();
-            const { error } = await supabase.auth.signInWithOtp({
-              email,
-              options: { emailRedirectTo: `${location.origin}/auth/callback` },
-            });
-            setMessage(error ? "Could not send sign-in link" : "Check your email");
+            await startEmailSignIn();
           }}
           className="space-y-4"
         >

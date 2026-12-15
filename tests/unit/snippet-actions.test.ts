@@ -20,6 +20,19 @@ describe("snippet action authorization", () => {
       expect(source).toContain('p_visibility: "public_link"');
       expect(source).toContain("p_password_hash: null");
     });
+
+    it("creates an anonymous owner when no session exists", () => {
+      const source = readFileSync("src/app/actions/snippets.ts", "utf8");
+      expect(source).toContain("signInAnonymously()");
+      expect(source).toContain("Could not create anonymous session");
+    });
+
+    it("rate-limits creation by authenticated owner id", () => {
+      const source = readFileSync("src/app/actions/snippets.ts", "utf8");
+      expect(source).toContain("consumeRateLimit");
+      expect(source).toContain("create:");
+      expect(source).toContain("10, 60_000");
+    });
   });
 
   it("denies viewer mutation", () => {

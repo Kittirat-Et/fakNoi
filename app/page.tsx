@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { Code2, Plus } from "lucide-react";
+import { Suspense } from "react";
 import { createClient } from "../src/lib/supabase/server";
+import { SnippetListSkeleton } from "../src/components/shell/skeletons";
 import { SnippetList } from "../src/components/snippets/snippet-list";
 
 export const instant = false;
 
-export default async function Home() {
+async function PublicSnippetList() {
   const supabase = await createClient();
   const { data: snippets } = await supabase
     .from("snippets")
@@ -13,6 +15,10 @@ export default async function Home() {
     .eq("visibility", "public_link")
     .order("updated_at", { ascending: false });
 
+  return <SnippetList snippets={snippets ?? []} />;
+}
+
+export default function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="border-b border-border bg-card">
@@ -49,7 +55,9 @@ export default async function Home() {
             Browse active code shared with everyone.
           </p>
         </div>
-        <SnippetList snippets={snippets ?? []} />
+        <Suspense fallback={<SnippetListSkeleton />}>
+          <PublicSnippetList />
+        </Suspense>
       </main>
     </div>
   );

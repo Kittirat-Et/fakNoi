@@ -24,11 +24,11 @@ describe("share access", () => {
     expect(assertShareAccess(snippet({}), new Date())).toBe("public");
   });
 
-  it("requires password for protected public links", () => {
+  it("ignores legacy password state for public links", () => {
     expect(assertShareAccess(
       snippet({ passwordHash: "stored-hash" }),
       new Date(),
-    )).toBe("password");
+    )).toBe("public");
   });
 
   it("rejects expired and non-public links", () => {

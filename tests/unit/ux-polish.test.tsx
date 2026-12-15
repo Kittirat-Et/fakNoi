@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CopyButton } from "../../src/components/snippets/copy-button";
 import { FileHeader } from "../../src/components/snippets/file-header";
 import { FileTabs } from "../../src/components/snippets/file-tabs";
-import { PasswordUnlock } from "../../src/components/share/password-unlock";
 import { SnippetToolbar } from "../../src/components/snippets/snippet-toolbar";
 import { SnippetList } from "../../src/components/snippets/snippet-list";
 import { PublicSnippet } from "../../src/components/share/public-snippet";
@@ -153,42 +152,6 @@ describe("dashboard states", () => {
   });
 });
 
-describe("password gate", () => {
-  beforeEach(() => {
-    unlockPublicSnippet.mockReset();
-  });
-
-  it("toggles password visibility without submitting", () => {
-    render(<PasswordUnlock slug="secret" onUnlocked={vi.fn()} />);
-    const input = screen.getByLabelText("Password");
-    expect(input).toHaveAttribute("type", "password");
-    fireEvent.click(screen.getByRole("button", { name: "Show password" }));
-    expect(input).toHaveAttribute("type", "text");
-    expect(unlockPublicSnippet).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Hide password" }));
-    expect(input).toHaveAttribute("type", "password");
-  });
-
-  it("shows inline validation and skips unlock when Enter submits an empty password", () => {
-    render(<PasswordUnlock slug="secret" onUnlocked={vi.fn()} />);
-    fireEvent.keyDown(screen.getByLabelText("Password"), { key: "Enter" });
-    expect(screen.getByRole("alert")).toHaveTextContent("Enter a password");
-    expect(unlockPublicSnippet).not.toHaveBeenCalled();
-  });
-
-  it("shows the server error when unlock fails", async () => {
-    unlockPublicSnippet.mockResolvedValue({
-      ok: false,
-      error: { code: "INVALID_PASSWORD", message: "Invalid password" },
-    });
-    render(<PasswordUnlock slug="secret" onUnlocked={vi.fn()} />);
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "wrong-password" } });
-    fireEvent.submit(screen.getByRole("form", { name: "Unlock snippet" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Invalid password");
-    expect(screen.queryByText(/file content/i)).not.toBeInTheDocument();
-  });
-});
-
 describe("app header", () => {
   beforeEach(() => {
     push.mockReset();
@@ -310,12 +273,8 @@ describe("additional UX interactions and edge cases", () => {
     expect(await screen.findByRole("heading", { name: "This link has expired" })).toBeInTheDocument();
   });
 
-  it("renders unlocked files with tabs and download controls on public share", async () => {
+  it("renders public files with tabs and download controls without unlocking", async () => {
     getPublicSnippetMetadata.mockResolvedValue({
-      ok: true,
-      data: { title: "Shared", description: "Desc", protected: true, expired: false },
-    });
-    unlockPublicSnippet.mockResolvedValue({
       ok: true,
       data: {
         title: "Shared",
@@ -327,9 +286,6 @@ describe("additional UX interactions and edge cases", () => {
       },
     });
     render(<PublicSnippet slug="shared-link" />);
-    const passwordInput = await screen.findByLabelText("Password");
-    fireEvent.change(passwordInput, { target: { value: "correct-pass" } });
-    fireEvent.submit(screen.getByRole("form", { name: "Unlock snippet" }));
     expect(await screen.findByRole("button", { name: "Download ZIP" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "a.ts" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "b.ts" })).toBeInTheDocument();

@@ -1,6 +1,6 @@
 import type { Snippet } from "../../types/database";
 
-export type ShareAccess = "public" | "password" | "expired" | "denied";
+export type ShareAccess = "public" | "expired" | "denied";
 
 export function assertShareAccess(
   snippet: Pick<Snippet, "visibility" | "passwordHash" | "expiresAt">,
@@ -10,5 +10,5 @@ export function assertShareAccess(
   if (snippet.expiresAt && new Date(snippet.expiresAt).getTime() <= now.getTime()) {
     return "expired";
   }
-  return snippet.passwordHash ? "password" : "public";
+  return "public";
 }

@@ -51,7 +51,3 @@ export const deleteSnippetSchema = z.object({
   snippetId: z.string().uuid(),
 });
 
-export const passwordUnlockSchema = z.object({
-  slug: z.string().trim().min(1).max(32),
-  password: z.string().min(1).max(128),
-});

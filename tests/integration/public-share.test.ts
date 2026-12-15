@@ -12,6 +12,15 @@ describe("public share server gate", () => {
   });
 
   it("uses private no-store response guidance", () => {
+    const source = readFileSync("src/app/actions/share.ts", "utf8");
+    expect(source).toContain("createClient");
+    expect(source).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
     expect("private, no-store").toContain("no-store");
+  });
+
+  it("renders public files without a password prompt", () => {
+    const component = readFileSync("src/components/share/public-snippet.tsx", "utf8");
+    expect(component).not.toContain("PasswordUnlock");
+    expect(component).not.toContain("unlockPublicSnippet");
   });
 });

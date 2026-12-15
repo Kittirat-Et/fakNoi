@@ -8,7 +8,6 @@ import {
   deleteSnippetSchema,
 } from "../../lib/validation/snippet";
 import { detectLanguage } from "../../lib/snippets/language";
-import { hashPassword } from "../../lib/share/password";
 import type { Snippet, SnippetVersion } from "../../types/database";
 
 export type ActionResult<T> =
@@ -27,16 +26,12 @@ export async function createSnippet(input: unknown): Promise<ActionResult<Snippe
     return { ok: false, error: { code: "UNAUTHENTICATED", message: "Sign in required" } };
   }
 
-  const passwordHash = parsed.data.password
-    ? await hashPassword(parsed.data.password)
-    : null;
-
   const { data, error } = await supabase.rpc("create_snippet", {
     p_title: parsed.data.title,
     p_description: parsed.data.description ?? null,
-    p_team_id: parsed.data.teamId,
-    p_visibility: parsed.data.visibility,
-    p_password_hash: passwordHash,
+    p_team_id: null,
+    p_visibility: "public_link",
+    p_password_hash: null,
     p_expires_at: parsed.data.expiresAt ?? null,
     p_commit_message: parsed.data.commitMessage ?? null,
     p_files: parsed.data.files.map((file) => ({
@@ -155,23 +150,14 @@ export async function deleteSnippet(
     };
   }
 
-  let canDelete = snippet.owner_id === auth.user.id;
-  if (!canDelete && snippet.visibility === "team" && snippet.team_id) {
-    const { data: membership } = await supabase
-      .from("team_members")
-      .select("role")
-      .eq("team_id", snippet.team_id)
-      .eq("user_id", auth.user.id)
-      .single();
-    canDelete = membership?.role === "owner";
-  }
+  const canDelete = snippet.owner_id === auth.user.id;
 
   if (!canDelete) {
     return {
       ok: false,
       error: {
         code: "FORBIDDEN",
-        message: "Only the snippet owner or team owner can delete this snippet",
+        message: "Only the code owner can delete this code",
       },
     };
   }
@@ -189,7 +175,6 @@ export async function deleteSnippet(
 
   revalidatePath("/");
   revalidatePath("/dashboard");
-  revalidatePath("/teams");
 
   return { ok: true, data: { id: snippet.id, slug: snippet.slug } };
 }

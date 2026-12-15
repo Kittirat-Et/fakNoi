@@ -178,15 +178,11 @@ begin
     raise exception 'UNAUTHENTICATED';
   end if;
 
-  if p_visibility = 'team' and (p_team_id is null or not public.is_team_editor(p_team_id)) then
-    raise exception 'FORBIDDEN';
-  end if;
-
   insert into public.snippets (
     slug, owner_id, team_id, title, description, visibility, password_hash, expires_at
   ) values (
     substr(replace(gen_random_uuid()::text, '-', ''), 1, 12),
-    v_owner_id, p_team_id, p_title, p_description, p_visibility, p_password_hash, p_expires_at
+    v_owner_id, null, p_title, p_description, 'public_link', null, p_expires_at
   )
   returning id into v_snippet_id;
 
@@ -247,11 +243,7 @@ begin
     raise exception 'NOT_FOUND';
   end if;
 
-  if v_visibility = 'team' then
-    if not public.is_team_editor(v_team_id) then
-      raise exception 'FORBIDDEN';
-    end if;
-  elsif v_snippet_owner <> v_owner_id then
+  if v_snippet_owner <> v_owner_id then
     raise exception 'FORBIDDEN';
   end if;
 

@@ -2,6 +2,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("deployment route layout", () => {
+  it("does not expose team routes", () => {
+    expect(existsSync("app/(protected)/teams/new/page.tsx")).toBe(false);
+    expect(existsSync("app/(protected)/teams/[slug]/page.tsx")).toBe(false);
+    expect(existsSync("app/(protected)/teams/invite/page.tsx")).toBe(false);
+  });
   it("exposes the cleanup API under app/api", () => {
     expect(existsSync("app/api/cleanup-expired/route.ts")).toBe(true);
   });

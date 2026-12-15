@@ -102,12 +102,11 @@ describe("file navigation", () => {
 });
 
 describe("snippet bar", () => {
-  it("shows visibility, expiration, version notes, and ZIP download", () => {
+  it("shows expiration, version notes, and ZIP download", () => {
     render(
       <SnippetToolbar
         title="Helpers"
         slug="helpers"
-        visibility="public_link"
         expiresAt="2026-12-16T21:00:00.000Z"
         now="2026-12-14T21:00:00.000Z"
         selectedVersion={2}
@@ -128,7 +127,6 @@ describe("snippet bar", () => {
         files={[{ filename: "a.ts", content: "export {}" }]}
       />,
     );
-    expect(screen.getByText("Public link")).toBeInTheDocument();
     expect(screen.getByText("Expires in 2d")).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "v1, Dec 1, 2026 12:00 UTC, first cut" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "v2, Dec 2, 2026 15:30 UTC" })).toBeInTheDocument();
@@ -137,10 +135,10 @@ describe("snippet bar", () => {
 });
 
 describe("dashboard states", () => {
-  it("invites the reader to create a snippet when the list is empty", () => {
+  it("invites the reader to create code when the list is empty", () => {
     render(<SnippetList snippets={[]} />);
-    expect(screen.getByRole("heading", { name: "No snippets yet" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "New snippet" })).toHaveAttribute("href", "/snippets/new");
+    expect(screen.getByRole("heading", { name: "No code yet" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "New code" })).toHaveAttribute("href", "/snippets/new");
   });
 
   it("renders loading skeletons for the list and the code viewer", () => {
@@ -198,14 +196,9 @@ describe("app header", () => {
     localStorage.clear();
   });
 
-  it("keeps New snippet available and toggles the mobile menu", () => {
-    render(
-      <AppHeader
-        userLabel="ada@example.com"
-        teams={[{ name: "Core", slug: "core" }]}
-      />,
-    );
-    expect(screen.getByRole("link", { name: "New snippet" })).toHaveAttribute("href", "/snippets/new");
+  it("keeps New code available and toggles the mobile menu", () => {
+    render(<AppHeader userLabel="ada@example.com" />);
+    expect(screen.getByRole("link", { name: "New code" })).toHaveAttribute("href", "/snippets/new");
     expect(screen.getByText("ada@example.com")).toBeInTheDocument();
     const mobile = screen.getByLabelText("Mobile");
     expect(mobile).toHaveAttribute("hidden");
@@ -216,14 +209,8 @@ describe("app header", () => {
     expect(mobile).toHaveAttribute("hidden");
   });
 
-  it("switches the active team", () => {
-    render(<AppHeader userLabel="ada@example.com" teams={[{ name: "Core", slug: "core" }]} />);
-    fireEvent.change(screen.getByRole("combobox", { name: "Team" }), { target: { value: "core" } });
-    expect(push).toHaveBeenCalledWith("/teams/core");
-  });
-
   it("toggles the theme class and stores the choice", () => {
-    render(<AppHeader userLabel="ada@example.com" teams={[]} />);
+    render(<AppHeader userLabel="ada@example.com" />);
     fireEvent.click(screen.getByRole("button", { name: "Toggle theme" }));
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(localStorage.getItem("theme")).toBe("dark");
@@ -271,7 +258,7 @@ describe("additional UX interactions and edge cases", () => {
     expect(screen.getByText("1 line")).toBeInTheDocument();
   });
 
-  it("renders populated snippet rows with links and visibility pills", () => {
+  it("renders populated code rows with links", () => {
     render(
       <SnippetList
         snippets={[
@@ -279,13 +266,11 @@ describe("additional UX interactions and edge cases", () => {
             slug: "auth-helper",
             title: "Auth helper",
             description: "JWT verification helper",
-            visibility: "team",
           },
         ]}
       />,
     );
     expect(screen.getByRole("link", { name: /Auth helper/ })).toHaveAttribute("href", "/snippets/auth-helper");
-    expect(screen.getByText("Team")).toBeInTheDocument();
   });
 
   it("formats hours, minutes, and no-expiration states on snippet toolbar", () => {
@@ -293,7 +278,6 @@ describe("additional UX interactions and edge cases", () => {
       <SnippetToolbar
         title="Hourly"
         slug="hourly"
-        visibility="private"
         expiresAt="2026-12-14T23:00:00.000Z"
         now="2026-12-14T21:00:00.000Z"
         selectedVersion={1}
@@ -301,14 +285,12 @@ describe("additional UX interactions and edge cases", () => {
         files={[{ filename: "a.ts", content: "a" }]}
       />,
     );
-    expect(screen.getByText("Private")).toBeInTheDocument();
     expect(screen.getByText("Expires in 2h")).toBeInTheDocument();
 
     rerender(
       <SnippetToolbar
         title="None"
         slug="none"
-        visibility="team"
         expiresAt={null}
         now="2026-12-14T21:00:00.000Z"
         selectedVersion={1}
@@ -316,7 +298,6 @@ describe("additional UX interactions and edge cases", () => {
         files={[{ filename: "a.ts", content: "a" }]}
       />,
     );
-    expect(screen.getByText("Team")).toBeInTheDocument();
     expect(screen.getByText("No expiration")).toBeInTheDocument();
   });
 

@@ -11,7 +11,7 @@ export default async function EditSnippetPage({
       <div className="mb-4">
         <BackButton fallbackHref={`/snippets/${slug}`} />
       </div>
-      <h1 className="text-2xl font-semibold tracking-tight text-foreground">Edit snippet</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-foreground">Edit code</h1>
     </main>
   );
 }

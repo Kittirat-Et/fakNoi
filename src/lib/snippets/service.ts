@@ -1,7 +1,7 @@
 export type MutationRole = "owner" | "editor" | "viewer" | null;
 
 export function assertSnippetMutationAllowed(role: MutationRole): boolean {
-  return role === "owner" || role === "editor";
+  return role === "owner";
 }
 
 export function nextVersionNumber(versionNumbers: number[]): number {

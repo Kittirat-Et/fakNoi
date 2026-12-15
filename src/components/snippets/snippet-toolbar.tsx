@@ -1,19 +1,9 @@
 "use client";
 
-import { Clock, Globe, Lock, Users } from "lucide-react";
-import type { Visibility } from "../../types/database";
+import { Clock } from "lucide-react";
 import { DeleteSnippetButton } from "./delete-snippet-button";
 import { VersionSwitcher, type VersionOption } from "./version-switcher";
 import { ZipDownloadButton } from "./zip-download-button";
-
-const VISIBILITY_META: Record<
-  Visibility,
-  { label: string; icon: typeof Lock }
-> = {
-  private: { label: "Private", icon: Lock },
-  team: { label: "Team", icon: Users },
-  public_link: { label: "Public link", icon: Globe },
-};
 
 export function formatExpirationLabel(expiresAt: string | null, nowIso?: string): string {
   if (!expiresAt) return "No expiration";
@@ -39,7 +29,7 @@ export function SnippetToolbar({
   snippetId,
   canDelete = false,
   deleteRedirectTo = "/dashboard",
-  visibility,
+  visibility: _visibility,
   expiresAt,
   now,
   selectedVersion,
@@ -52,15 +42,13 @@ export function SnippetToolbar({
   snippetId?: string;
   canDelete?: boolean;
   deleteRedirectTo?: string;
-  visibility: Visibility;
+  visibility?: string;
   expiresAt: string | null;
   now?: string;
   selectedVersion: number;
   versions: VersionOption[];
   files: Array<{ filename: string; content: string }>;
 }) {
-  const vis = VISIBILITY_META[visibility];
-  const VisIcon = vis.icon;
   const expirationText = formatExpirationLabel(expiresAt, now);
 
   return (
@@ -74,10 +62,6 @@ export function SnippetToolbar({
             </p>
           )}
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-0.5 text-xs font-medium text-foreground">
-              <VisIcon className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
-              <span>{vis.label}</span>
-            </span>
             <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{expirationText}</span>

@@ -1,36 +1,15 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createSnippet } from "../../app/actions/snippets";
 import { FileEditor } from "./file-editor";
 import { ttlExpiration } from "../../lib/lifecycle/cleanup";
 
-export interface EditorTeamOption {
-  id: string;
-  name: string;
-  slug: string;
-}
-
-export function SnippetEditor({
-  teams = [],
-  initialTeamSlug,
-}: {
-  teams?: EditorTeamOption[];
-  initialTeamSlug?: string;
-}) {
+export function SnippetEditor() {
   const router = useRouter();
-  const matchedTeam = initialTeamSlug
-    ? teams.find((team) => team.slug === initialTeamSlug)
-    : undefined;
-
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [visibility, setVisibility] = useState<"private" | "team" | "public_link">(
-    matchedTeam ? "team" : "private",
-  );
-  const [teamId, setTeamId] = useState(matchedTeam?.id ?? teams[0]?.id ?? "");
   const [ttl, setTtl] = useState<"none" | "1h" | "24h" | "7d" | "custom">("none");
   const [customExpiration, setCustomExpiration] = useState("");
   const [files, setFiles] = useState([{ filename: "index.txt", content: "" }]);
@@ -46,8 +25,6 @@ export function SnippetEditor({
           const response = await createSnippet({
             title,
             description,
-            teamId: visibility === "team" ? teamId || null : null,
-            visibility,
             expiresAt: ttl === "custom"
               ? customExpiration
                 ? new Date(customExpiration).toISOString()
@@ -58,7 +35,7 @@ export function SnippetEditor({
             files,
           });
           if (response.ok) {
-            setResult({ ok: true, text: "Snippet created" });
+            setResult({ ok: true, text: "Code created" });
             router.push(`/snippets/${response.data.slug}`);
             router.refresh();
           } else {
@@ -86,75 +63,20 @@ export function SnippetEditor({
           />
         </label>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-medium text-foreground">Visibility</span>
-            <select
-              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-              value={visibility}
-              onChange={(event) => {
-                const nextVisibility = event.target.value as typeof visibility;
-                setVisibility(nextVisibility);
-                if (nextVisibility === "team" && !teamId && teams[0]) {
-                  setTeamId(teams[0].id);
-                }
-              }}
-            >
-              <option value="private">Private</option>
-              <option value="team">Team</option>
-              <option value="public_link">Public link</option>
-            </select>
-          </label>
-
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-medium text-foreground">Expiration</span>
-            <select
-              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-              value={ttl}
-              onChange={(event) => setTtl(event.target.value as typeof ttl)}
-            >
-              <option value="none">No expiration</option>
-              <option value="1h">1 hour</option>
-              <option value="24h">24 hours</option>
-              <option value="7d">7 days</option>
-              <option value="custom">Custom timestamp</option>
-            </select>
-          </label>
-        </div>
-
-        {visibility === "team" && (
-          <div>
-            {teams.length > 0 ? (
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-foreground">Team</span>
-                <select
-                  aria-label="Team"
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                  value={teamId}
-                  onChange={(event) => setTeamId(event.target.value)}
-                >
-                  {teams.map((team) => (
-                    <option key={team.id} value={team.id}>
-                      {team.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-2.5 text-sm">
-                <span className="text-muted-foreground">
-                  You need a team with editor or owner access to share team snippets.
-                </span>
-                <Link
-                  href="/teams/new"
-                  className="font-medium text-primary hover:underline"
-                >
-                  Create a team
-                </Link>
-              </div>
-            )}
-          </div>
-        )}
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium text-foreground">Expiration</span>
+          <select
+            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            value={ttl}
+            onChange={(event) => setTtl(event.target.value as typeof ttl)}
+          >
+            <option value="none">No expiration</option>
+            <option value="1h">1 hour</option>
+            <option value="24h">24 hours</option>
+            <option value="7d">7 days</option>
+            <option value="custom">Custom timestamp</option>
+          </select>
+        </label>
 
         {ttl === "custom" && (
           <label className="block">
@@ -177,7 +99,7 @@ export function SnippetEditor({
           disabled={pending}
           type="submit"
         >
-          {pending ? "Creating..." : "Create snippet"}
+          {pending ? "Creating..." : "Create code"}
         </button>
         {result && (
           <p

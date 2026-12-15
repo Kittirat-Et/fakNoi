@@ -1,4 +1,5 @@
 import { createClient } from "../../../../src/lib/supabase/server";
+import { redirect } from "next/navigation";
 import { isExpired } from "../../../../src/lib/lifecycle/cleanup";
 import { BackButton } from "../../../../src/components/shell/back-button";
 import { SnippetViewer } from "../../../../src/components/snippets/snippet-viewer";
@@ -18,7 +19,7 @@ export default async function SnippetPage({
   const requestedVersion = Number(version ?? 0);
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return null;
+  if (!auth.user) redirect(`/s/${slug}`);
 
   const { data: snippet } = await supabase
     .from("snippets")
@@ -35,27 +36,7 @@ export default async function SnippetPage({
     return <ExpiredScreen />;
   }
 
-  let canDelete = snippet.owner_id === auth.user.id;
-  let teamSlug: string | null = null;
-  if (snippet.team_id) {
-    const [{ data: membership }, { data: team }] = await Promise.all([
-      supabase
-        .from("team_members")
-        .select("role")
-        .eq("team_id", snippet.team_id)
-        .eq("user_id", auth.user.id)
-        .single(),
-      supabase
-        .from("teams")
-        .select("slug")
-        .eq("id", snippet.team_id)
-        .single(),
-    ]);
-    if (!canDelete && snippet.visibility === "team") {
-      canDelete = membership?.role === "owner";
-    }
-    teamSlug = team?.slug ?? null;
-  }
+  const canDelete = snippet.owner_id === auth.user.id;
 
   const { data: versions } = await supabase
     .from("snippet_versions")
@@ -81,7 +62,7 @@ export default async function SnippetPage({
     .select("filename, language, content")
     .eq("version_id", selected.id);
 
-  const fallbackHref = teamSlug ? `/teams/${teamSlug}` : "/dashboard";
+  const fallbackHref = "/dashboard";
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">

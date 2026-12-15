@@ -2,24 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Code2, Menu, Moon, Plus, Sun, X } from "lucide-react";
-
-export interface HeaderTeam {
-  name: string;
-  slug: string;
-}
 
 export function AppHeader({
   userLabel,
-  teams,
-  activeTeamSlug = "",
 }: {
   userLabel: string;
-  teams: HeaderTeam[];
-  activeTeamSlug?: string;
 }) {
-  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -35,11 +24,6 @@ export function AppHeader({
       // Ignore storage access errors in restricted environments
     }
   }, []);
-
-  function handleTeamChange(nextSlug: string) {
-    setMobileOpen(false);
-    router.push(nextSlug ? `/teams/${nextSlug}` : "/dashboard");
-  }
 
   function handleToggleTheme() {
     const nextDark = !document.documentElement.classList.contains("dark");
@@ -68,24 +52,8 @@ export function AppHeader({
               href="/dashboard"
               className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
-              Snippets
+              Code
             </Link>
-            <label className="inline-flex items-center gap-2 text-sm">
-              <span className="sr-only">Team</span>
-              <select
-                aria-label="Team"
-                value={activeTeamSlug}
-                onChange={(event) => handleTeamChange(event.target.value)}
-                className="h-8 rounded-md border border-border bg-background px-2.5 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                <option value="">Personal</option>
-                {teams.map((team) => (
-                  <option key={team.slug} value={team.slug}>
-                    {team.name}
-                  </option>
-                ))}
-              </select>
-            </label>
           </nav>
         </div>
 
@@ -99,7 +67,7 @@ export function AppHeader({
             className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>New snippet</span>
+            <span>New code</span>
           </Link>
 
           <button
@@ -140,25 +108,9 @@ export function AppHeader({
               onClick={() => setMobileOpen(false)}
               className="text-sm font-medium text-foreground hover:text-primary"
             >
-              Snippets
+              Code
             </Link>
           </div>
-          <label className="flex items-center justify-between gap-2 text-sm">
-            <span className="text-muted-foreground">Workspace</span>
-            <select
-              aria-label="Workspace"
-              value={activeTeamSlug}
-              onChange={(event) => handleTeamChange(event.target.value)}
-              className="h-8 min-w-40 rounded-md border border-border bg-background px-2.5 text-sm text-foreground"
-            >
-              <option value="">Personal</option>
-              {teams.map((team) => (
-                <option key={team.slug} value={team.slug}>
-                  {team.name}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
       </nav>
     </header>

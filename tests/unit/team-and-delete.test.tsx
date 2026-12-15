@@ -3,29 +3,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DeleteSnippetButton } from "../../src/components/snippets/delete-snippet-button";
 import { SnippetToolbar } from "../../src/components/snippets/snippet-toolbar";
 import { SnippetEditor } from "../../src/components/snippets/snippet-editor";
-import { TeamManagement } from "../../src/components/teams/team-management";
-import { PendingInvitations } from "../../src/components/teams/pending-invitations";
 
 const {
   push,
   refresh,
   deleteSnippet,
   createSnippet,
-  inviteTeamMember,
-  updateTeamMemberRole,
-  removeTeamMember,
-  revokeTeamInvitation,
-  acceptInvitationById,
 } = vi.hoisted(() => ({
   push: vi.fn(),
   refresh: vi.fn(),
   deleteSnippet: vi.fn(),
   createSnippet: vi.fn(),
-  inviteTeamMember: vi.fn(),
-  updateTeamMemberRole: vi.fn(),
-  removeTeamMember: vi.fn(),
-  revokeTeamInvitation: vi.fn(),
-  acceptInvitationById: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -35,17 +23,6 @@ vi.mock("next/navigation", () => ({
 vi.mock("../../src/app/actions/snippets", () => ({
   deleteSnippet,
   createSnippet,
-}));
-
-vi.mock("../../src/app/actions/invitations", () => ({
-  inviteTeamMember,
-  revokeTeamInvitation,
-  acceptInvitationById,
-}));
-
-vi.mock("../../src/app/actions/teams", () => ({
-  updateTeamMemberRole,
-  removeTeamMember,
 }));
 
 describe("delete snippet flow", () => {
@@ -122,120 +99,14 @@ describe("delete snippet flow", () => {
   });
 });
 
-describe("easy team snippet editor", () => {
-  it("shows a team dropdown instead of a raw UUID field when teams exist", () => {
+describe("public code editor", () => {
+  it("has no visibility, team, or password controls", () => {
     render(
-      <SnippetEditor
-        teams={[
-          { id: "team-1", name: "Core", slug: "core" },
-          { id: "team-2", name: "Design", slug: "design" },
-        ]}
-      />,
+      <SnippetEditor />,
     );
-
-    fireEvent.change(screen.getByLabelText("Visibility"), { target: { value: "team" } });
-    const teamSelect = screen.getByRole("combobox", { name: "Team" });
-    expect(teamSelect).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Core" })).toHaveValue("team-1");
-    expect(screen.getByRole("option", { name: "Design" })).toHaveValue("team-2");
-    expect(screen.queryByLabelText("Team ID")).not.toBeInTheDocument();
-  });
-
-  it("links to create a team when no editable teams are available", () => {
-    render(<SnippetEditor teams={[]} />);
-    fireEvent.change(screen.getByLabelText("Visibility"), { target: { value: "team" } });
-    expect(screen.getByRole("link", { name: "Create a team" })).toHaveAttribute("href", "/teams/new");
-  });
-
-  it("preselects team visibility and team when initialTeamSlug is provided", () => {
-    render(
-      <SnippetEditor
-        teams={[{ id: "team-1", name: "Core", slug: "core" }]}
-        initialTeamSlug="core"
-      />,
-    );
-    expect(screen.getByLabelText("Visibility")).toHaveValue("team");
-    expect(screen.getByRole("combobox", { name: "Team" })).toHaveValue("team-1");
+    expect(screen.queryByLabelText("Visibility")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Team")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
   });
 });
 
-describe("team management and invitations", () => {
-  beforeEach(() => {
-    inviteTeamMember.mockReset();
-    updateTeamMemberRole.mockReset();
-    removeTeamMember.mockReset();
-    revokeTeamInvitation.mockReset();
-    acceptInvitationById.mockReset();
-    refresh.mockReset();
-  });
-
-  it("lets an owner invite a member and surfaces a copyable invite link", async () => {
-    inviteTeamMember.mockResolvedValue({
-      ok: true,
-      data: {
-        id: "inv-1",
-        teamId: "team-1",
-        email: "dev@example.com",
-        role: "editor",
-        tokenHash: "hash",
-        inviteToken: "plain-token-123",
-        invitedBy: "u1",
-        expiresAt: "2026-12-21T00:00:00.000Z",
-        acceptedAt: null,
-        createdAt: "2026-12-14T00:00:00.000Z",
-      },
-    });
-
-    render(
-      <TeamManagement
-        teamId="team-1"
-        teamSlug="core"
-        currentUserId="u1"
-        isOwner={true}
-        members={[{ userId: "u1", role: "owner" }]}
-        invitations={[]}
-      />,
-    );
-
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "dev@example.com" } });
-    fireEvent.change(screen.getByLabelText("Role"), { target: { value: "editor" } });
-    fireEvent.click(screen.getByRole("button", { name: "Send invite" }));
-
-    expect(await screen.findByText(/\/teams\/invite\?token=plain-token-123/)).toBeInTheDocument();
-  });
-
-  it("hides owner management controls from non-owner members", () => {
-    render(
-      <TeamManagement
-        teamId="team-1"
-        teamSlug="core"
-        currentUserId="u2"
-        isOwner={false}
-        members={[
-          { userId: "u1", role: "owner" },
-          { userId: "u2", role: "viewer" },
-        ]}
-        invitations={[]}
-      />,
-    );
-    expect(screen.queryByRole("button", { name: "Send invite" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Remove member" })).not.toBeInTheDocument();
-  });
-
-  it("accepts a pending invitation from the dashboard banner", async () => {
-    acceptInvitationById.mockResolvedValue({ ok: true, data: { teamSlug: "core" } });
-    render(
-      <PendingInvitations
-        invitations={[
-          { id: "inv-1", role: "editor", expiresAt: "2026-12-21T00:00:00.000Z" },
-        ]}
-      />,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "Accept" }));
-    await waitFor(() => {
-      expect(acceptInvitationById).toHaveBeenCalledWith("inv-1");
-      expect(refresh).toHaveBeenCalled();
-    });
-  });
-});

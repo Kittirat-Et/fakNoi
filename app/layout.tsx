@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FakNoi | Team Code Snippets",
-  description: "Create, version, and share code snippets securely with your team.",
+  title: "FakNoi | Public Code Library",
+  description: "Browse and share code publicly.",
 };
 
 const themeInitScript = `(() => {

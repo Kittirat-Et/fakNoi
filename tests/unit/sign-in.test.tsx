@@ -12,5 +12,8 @@ describe("anonymous account continuity", () => {
     const source = readFileSync("app/auth/sign-in/page.tsx", "utf8");
     expect(source).toContain("getUser");
     expect(source).toContain("is_anonymous");
+    expect(source).toContain("Sign in to existing account");
+    expect(source).toContain("signInWithOAuth");
+    expect(source).toContain("signInWithOtp");
   });
 });

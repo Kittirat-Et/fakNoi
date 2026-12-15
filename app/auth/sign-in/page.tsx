@@ -8,6 +8,7 @@ import { BackButton } from "../../../src/components/shell/back-button";
 export default function SignInPage() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [existingAccount, setExistingAccount] = useState(false);
   const supabase = createClient();
 
   async function startGitHubSignIn() {
@@ -28,6 +29,15 @@ export default function SignInPage() {
   }
 
   async function startEmailSignIn() {
+    if (existingAccount) {
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: `${location.origin}/auth/callback` },
+      });
+      setMessage(error ? "Could not send sign-in link" : "Check your email");
+      return;
+    }
+
     const { data } = await supabase.auth.getUser();
     if (data.user?.is_anonymous) {
       const { error } = await supabase.auth.updateUser({ email });
@@ -61,6 +71,19 @@ export default function SignInPage() {
           Continue with GitHub
         </button>
 
+        <button
+          type="button"
+          className="mb-5 inline-flex h-10 w-full items-center justify-center rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+          onClick={async () => {
+            await supabase.auth.signInWithOAuth({
+              provider: "github",
+              options: { redirectTo: `${location.origin}/auth/callback` },
+            });
+          }}
+        >
+          Sign in to existing account
+        </button>
+
         <div className="relative my-5">
           <div className="absolute inset-0 flex items-center" aria-hidden="true">
             <div className="w-full border-t border-border" />
@@ -90,7 +113,14 @@ export default function SignInPage() {
             className="inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             type="submit"
           >
-            Email sign-in link
+            {existingAccount ? "Existing account email link" : "Email sign-in link"}
+          </button>
+          <button
+            type="button"
+            className="text-sm text-muted-foreground underline"
+            onClick={() => setExistingAccount((value) => !value)}
+          >
+            {existingAccount ? "Link this account instead" : "Sign in to existing account"}
           </button>
         </form>
 

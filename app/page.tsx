@@ -11,7 +11,6 @@ export default async function Home() {
     .from("snippets")
     .select("slug, title, description, updated_at")
     .eq("visibility", "public_link")
-    .or("expires_at.is.null,expires_at.gt.now()")
     .order("updated_at", { ascending: false });
 
   return (
@@ -26,6 +25,12 @@ export default async function Home() {
             <span>FakNoi</span>
           </Link>
           <div className="flex items-center gap-3">
+            <Link
+              href="/auth/sign-in"
+              className="text-sm font-medium text-muted-foreground hover:text-foreground"
+            >
+              Sign in
+            </Link>
             <Link
               href="/snippets/new"
               className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"

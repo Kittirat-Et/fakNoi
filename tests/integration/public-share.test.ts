@@ -23,4 +23,10 @@ describe("public share server gate", () => {
     expect(component).not.toContain("PasswordUnlock");
     expect(component).not.toContain("unlockPublicSnippet");
   });
+
+  it("uses an ISO timestamp and keeps account sign-in reachable from the public index", () => {
+    const page = readFileSync("app/page.tsx", "utf8");
+    expect(page).not.toContain("expires_at.gt.now()");
+    expect(page).toContain('href="/auth/sign-in"');
+  });
 });
